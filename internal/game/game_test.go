@@ -61,9 +61,7 @@ type harness struct {
 	env Env
 	now time.Time
 
-	// meta, when set, is the real answer metadata: views are then checked
-	// for aliases and clarifications too, by whole strings, and failures
-	// name IDs only.
+	// meta, when set, also checks views for aliases and clarifications, naming IDs only.
 	meta judge.Aliases
 }
 
@@ -159,8 +157,7 @@ func (h *harness) checkNoLeak() {
 	}
 }
 
-// typed reports whether a Fast Money contestant typed this exact text,
-// which the reveal shows on purpose.
+// typed reports whether a Fast Money contestant typed this exact text, which the reveal shows.
 func (h *harness) typed(text string) bool {
 	fm := h.s.Game.FM
 	if fm == nil {
@@ -710,9 +707,7 @@ func TestFastMoneyBroadGuesses(t *testing.T) {
 // secret is hidden text and where it comes from, for reporting by ID.
 type secret struct{ question, kind string }
 
-// checkNoLeakStrict fails if any string in either view is a hidden answer,
-// alias or clarification of a board in play. Public strings are allowed:
-// question text, revealed answers and what a player typed.
+// checkNoLeakStrict fails if a view holds a hidden answer, alias or clarification of a board in play.
 func (h *harness) checkNoLeakStrict() {
 	h.t.Helper()
 	g := h.s.Game

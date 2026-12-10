@@ -15,8 +15,7 @@ const (
 	RoleController Role = "controller"
 )
 
-// View is everything one screen may see. Hidden survey answers are never
-// in it: a slot carries its text and points only once it's revealed.
+// View is everything one screen may see: a slot carries its text and points only once revealed.
 type View struct {
 	Role       Role         `json:"role"`
 	Phase      Phase        `json:"phase"`
@@ -111,8 +110,7 @@ type FMView struct {
 	Eligible    []PlayerView   `json:"eligible,omitempty"`
 }
 
-// FMRowView is one Fast Money answer on the reveal board: a player's answers
-// all show when their column starts, then the points show one at a time.
+// FMRowView is one Fast Money answer on the reveal board: answers show per column, then points one by one.
 type FMRowView struct {
 	Shown     bool   `json:"shown"`
 	Text      string `json:"text,omitempty"`
@@ -121,8 +119,7 @@ type FMRowView struct {
 	Duplicate bool   `json:"duplicate,omitempty"`
 }
 
-// ControlView is what only the controller sees. It holds no hidden answers
-// either: the operator plays too.
+// ControlView is what only the controller sees; it holds no hidden answers, since the operator plays too.
 type ControlView struct {
 	CanUndo   bool            `json:"can_undo"`
 	LastGuess *Event          `json:"last_guess,omitempty"`

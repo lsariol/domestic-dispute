@@ -1,5 +1,4 @@
-// The controller phone: a remote for the operator, who plays too. It never
-// receives hidden answers.
+// The controller phone: a remote for the operator, who plays too, so it never receives hidden answers.
 import { connect, postJSON } from "./net.js";
 import { h, replace, teamClass } from "./dom.js";
 

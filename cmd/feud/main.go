@@ -1,5 +1,4 @@
-// Command feud runs the Domestic Dispute game server, or one small operator command,
-// picked by the first argument.
+// Command feud runs the Domestic Dispute game server or one operator command.
 package main
 
 import (

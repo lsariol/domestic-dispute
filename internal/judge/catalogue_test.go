@@ -11,8 +11,7 @@ import (
 	"github.com/lsariol/feud/internal/questions"
 )
 
-// TestCatalogue checks the judge against a real questions folder named by
-// FEUD_QUESTIONS. It reports IDs and counts only, never question content.
+// TestCatalogue checks the judge against the FEUD_QUESTIONS folder, reporting IDs and counts only.
 func TestCatalogue(t *testing.T) {
 	dir := os.Getenv("FEUD_QUESTIONS")
 	if dir == "" || dir == "demo" {
@@ -47,8 +46,7 @@ func checkCounts(t *testing.T, rep questions.Report) {
 	}
 }
 
-// checkSource rereads the raw files: wording and points are unchanged and
-// excluded questions aren't loaded. It returns each mode's question IDs.
+// checkSource rereads the raw files to confirm wording, points and exclusions, and returns each mode's IDs.
 func checkSource(t *testing.T, dir string, bank *questions.Bank) map[questions.Mode]map[string]bool {
 	var cat struct {
 		Questions []struct {
@@ -114,8 +112,7 @@ func readFile(t *testing.T, path string, v any) {
 	}
 }
 
-// checkJudging rules on every original answer, alias, compound part and
-// clarification, and counts how each came out.
+// checkJudging rules on every original answer, alias, compound part and clarification and counts the outcomes.
 func checkJudging(t *testing.T, bank *questions.Bank) {
 	j := New(bank)
 	type tally map[string]int
@@ -222,8 +219,7 @@ func checkJudging(t *testing.T, bank *questions.Bank) {
 	}
 }
 
-// checkDraws draws many questions per mode: each comes from its mode, and
-// each Fast Money set has five different questions that can be won.
+// checkDraws draws many questions per mode and checks every Fast Money set is distinct and winnable.
 func checkDraws(t *testing.T, bank *questions.Bank, modes map[questions.Mode]map[string]bool) {
 	rng := rand.New(rand.NewPCG(1, 2))
 	for _, m := range []questions.Mode{questions.MainGame, questions.SuddenDeath} {
@@ -264,9 +260,7 @@ func checkDraws(t *testing.T, bank *questions.Bank, modes map[questions.Mode]map
 	}
 }
 
-// checkCrossBoard judges each board's answers and aliases against other
-// boards. Most should be wrong there, so the accepted count tracks how
-// loose the matcher is; some are fair, when two boards share an idea.
+// checkCrossBoard judges each board's wordings on other boards; the accepted count tracks how loose matching is.
 func checkCrossBoard(t *testing.T, bank *questions.Bank) {
 	j := New(bank)
 	all := bank.All()

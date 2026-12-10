@@ -16,8 +16,7 @@ const (
 	MaxStrikes    = 3
 )
 
-// multiplier is the point multiplier of a round, numbered from 1; every
-// round after the regular ones is triple-point sudden death.
+// multiplier is a round's point multiplier; rounds after the regular ones are triple-point sudden death.
 func multiplier(n int) int {
 	switch {
 	case n <= 2:
@@ -570,8 +569,7 @@ func (s *Session) fmStart(env Env, _ Command) error {
 	return nil
 }
 
-// fmAdvance moves to the next question still unanswered, passed ones
-// included; it reports false when every question has an answer.
+// fmAdvance moves to the next unanswered question, passed ones included; false when all are answered.
 func (fm *FastMoney) fmAdvance() bool {
 	entries := fm.Entries[fm.Turn]
 	for k := 1; k <= FMQuestions; k++ {

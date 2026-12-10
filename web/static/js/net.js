@@ -11,8 +11,7 @@ export async function postJSON(url, body) {
   return { ok: res.ok, status: res.status, data };
 }
 
-// connect keeps a socket open to a session. handlers: onMessage(msg),
-// onStatus("online" | "offline"), onInvalid() when the credentials stopped working.
+// connect keeps a socket open; handlers: onMessage(msg), onStatus("online"|"offline"), onInvalid().
 export function connect({ session, role, token, onMessage, onStatus, onInvalid }) {
   let ws = null;
   let nextId = 1;

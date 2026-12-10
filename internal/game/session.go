@@ -1,5 +1,4 @@
-// Package game is the rules engine: it owns a game night's state, applies the
-// controller's commands to it and builds what each screen may see.
+// Package game is the rules engine: a game night's state, the controller's commands and each screen's view.
 package game
 
 import (
@@ -71,8 +70,7 @@ type Team struct {
 	Players []string `json:"players"`
 }
 
-// Event is the latest thing that happened, for the screens' sounds and
-// animations. Seq only grows.
+// Event is the latest thing that happened, for the screens' sounds and animations; Seq only grows.
 type Event struct {
 	Seq     int    `json:"seq"`
 	Kind    string `json:"kind"`
@@ -85,8 +83,7 @@ type Event struct {
 	Strikes int    `json:"strikes,omitempty"`
 }
 
-// Session is a whole game night on one TV: the lobby, the current game and
-// everyone's statistics.
+// Session is a whole game night on one TV: the lobby, the current game and everyone's statistics.
 type Session struct {
 	Phase   Phase              `json:"phase"`
 	Paired  bool               `json:"paired"`
@@ -103,8 +100,7 @@ type Session struct {
 	history [][]byte
 }
 
-// Command is one request from the controller. Each command reads the
-// fields it needs.
+// Command is one request from the controller; each command reads the fields it needs.
 type Command struct {
 	Name    string   `json:"name"`
 	Team    int      `json:"team"`
@@ -427,8 +423,7 @@ func (s *Session) resume(now time.Time) error {
 	return nil
 }
 
-// Tick ends a Fast Money turn whose time has run out. It reports whether
-// anything changed.
+// Tick ends a Fast Money turn whose time has run out and reports whether anything changed.
 func (s *Session) Tick(now time.Time) bool {
 	if s.Paused || s.Game == nil || s.Game.FM == nil || s.Phase != PhaseFMTurn {
 		return false

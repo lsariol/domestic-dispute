@@ -5,8 +5,7 @@ import (
 	"strings"
 )
 
-// AnswerMetadata is answer-metadata.json: other wordings that count as a
-// survey answer, and guesses too broad to rule on.
+// AnswerMetadata is answer-metadata.json: other wordings of each answer, and guesses too broad to rule on.
 type AnswerMetadata struct {
 	Questions []QuestionAliases `json:"questions"`
 }
@@ -24,8 +23,7 @@ type AnswerAliases struct {
 	Aliases  []string `json:"aliases"`
 }
 
-// Clarification is a guess the contestant must make more specific: it could
-// mean any of its answers, or is too broad for even one.
+// Clarification is a guess the contestant must make more specific: it could mean any of its answers.
 type Clarification struct {
 	Guess     string   `json:"guess"`
 	AnswerIDs []string `json:"answer_ids"`

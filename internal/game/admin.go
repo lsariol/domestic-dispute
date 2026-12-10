@@ -6,8 +6,7 @@ import (
 	"github.com/lsariol/feud/internal/judge"
 )
 
-// retryLastGuess takes back the last guess and rules on it again, either
-// judging new wording or applying a forced ruling.
+// retryLastGuess takes back the last guess and rules on it again, by new wording or a forced ruling.
 func (s *Session) retryLastGuess(env Env, text string, forced *judge.Result) error {
 	if s.Event.Kind != "guess" || len(s.history) == 0 {
 		return Error("The last thing that happened wasn't an answer.")

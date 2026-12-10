@@ -7,8 +7,7 @@ const SVG = "http://www.w3.org/2000/svg";
 
 // --- snow ---
 
-// How heavily it snows on each screen: a blizzard on the welcome screen, a
-// light fall behind the board so it never gets in the way.
+// How heavily it snows per screen: a blizzard on the welcome screen, a light fall behind the board.
 const DENSITY = {
   welcome: 1, game_over: 1, finale: 1,
   lobby: 0.55, intro: 0.6, round_intro: 0.6, fm_setup: 0.6, fm_ready: 0.6, fm_review: 0.6, highlights: 0.55,

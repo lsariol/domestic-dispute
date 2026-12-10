@@ -108,8 +108,7 @@ html, body { background: #030a16; }
 .strike.on::before, .strike.on::after { box-shadow: 0 0 14px #ff0000; }
 .status { background: rgba(4, 12, 24, 0.55); }
 
-/* The big wrong-answer strikes are crossed candy canes; the small strike
-   boxes in the top bar stay plain X's so they read at a glance. */
+/* Only the big strike is candy canes; the top-bar boxes stay plain X's so they read at a glance. */
 .big-x span {
   width: 360px; height: 360px;
   color: transparent; text-shadow: none;

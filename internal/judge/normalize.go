@@ -44,8 +44,7 @@ var numbers = map[string]string{
 	"thirty": "30", "forty": "40", "fifty": "50", "hundred": "100",
 }
 
-// irregular maps plurals that don't end in a plain "s" to their singular:
-// "knives" is "knife". "Leaves" and "lives" are left out: they're verbs too.
+// irregular maps plurals without a plain "s" to their singular; "leaves" and "lives" are verbs too, so left out.
 var irregular = map[string]string{
 	"knives": "knife", "wives": "wife", "wolves": "wolf", "shelves": "shelf",
 	"thieves": "thief", "halves": "half", "calves": "calf", "loaves": "loaf",
@@ -54,8 +53,7 @@ var irregular = map[string]string{
 	"feet": "foot", "mice": "mouse", "geese": "goose",
 }
 
-// Normalize returns the comparable form of a text: lower case, no accents
-// or punctuation, number words as digits, plurals and -ing folded.
+// Normalize returns a text's comparable form: lower case, no accents or punctuation, digits, endings folded.
 func Normalize(s string) string { return normalize(s).joined }
 
 func normalize(s string) form {
@@ -102,8 +100,7 @@ func normalize(s string) form {
 	return f
 }
 
-// stem folds the common English endings so "keys" meets "key" and
-// "sleeping" meets "sleep". It only needs to be consistent, not correct.
+// stem folds common English endings so "keys" meets "key"; it needs to be consistent, not correct.
 func stem(t string) string {
 	if len(t) <= 3 {
 		return t
@@ -129,8 +126,7 @@ func stem(t string) string {
 	return t
 }
 
-// tolerance is how many edits a word of n letters may be off by. Short
-// words get none: "beer" and "deer", "horse" and "house" are different.
+// tolerance is how many edits a word of n letters may be off by; short words get none ("beer", "deer").
 func tolerance(n int) int {
 	switch {
 	case n <= 5:
@@ -144,9 +140,7 @@ func tolerance(n int) int {
 	}
 }
 
-// near reports whether two normalized strings are within spelling
-// tolerance. The first letter must agree: typos rarely change it, and
-// "mother" and "bother" are different words.
+// near reports whether two normalized strings are within spelling tolerance, with the same first letter.
 func near(a, b string) bool {
 	if a == b {
 		return true
@@ -159,9 +153,7 @@ func near(a, b string) bool {
 	if abs(len(ra)-len(rb)) <= tol && distance(ra, rb) <= tol {
 		return true
 	}
-	// Doubled letters are the commonest slip ("brocolli"): in longer words,
-	// compare with every double made single. Short words keep them apart,
-	// since "diner" and "dinner" are different words.
+	// Doubled letters are the commonest slip, but only in longer words: "diner" isn't "dinner".
 	if min(len(ra), len(rb)) < 8 {
 		return false
 	}
@@ -180,8 +172,7 @@ func undouble(r []rune) []rune {
 	return out
 }
 
-// distance is the optimal string alignment distance: insertions, deletions,
-// substitutions and swaps of neighbours each cost one.
+// distance is the optimal string alignment distance: inserting, deleting, substituting or swapping neighbours costs one.
 func distance(a, b []rune) int {
 	prev2 := make([]int, len(b)+1)
 	prev := make([]int, len(b)+1)

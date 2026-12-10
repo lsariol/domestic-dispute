@@ -1,5 +1,4 @@
-// Package server serves the TV and controller pages and runs each game
-// session over WebSockets.
+// Package server serves the TV and controller pages and runs each game session over WebSockets.
 package server
 
 import (
@@ -42,8 +41,7 @@ type Options struct {
 	Theme    string // one of Themes; "" is classic
 }
 
-// Themes are the looks the pages can wear. Every theme but classic adds
-// themes/<name>/<page>.css and .js on top of the classic pages.
+// Themes are the looks the pages can wear; each but classic adds themes/<name>/<page>.css and .js.
 var Themes = []string{"classic", "christmas"}
 
 // Server is the HTTP handler and the sessions it runs.
@@ -241,8 +239,7 @@ func (s *Server) session(ctx context.Context, id string) (*live, error) {
 	return l, nil
 }
 
-// check tells a screen whether its saved session and token still work, so
-// it knows whether to reconnect or start over.
+// check tells a screen whether its saved session and token still work, so it reconnects or starts over.
 func (s *Server) check(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Session string    `json:"session"`
@@ -381,8 +378,7 @@ func (s *Server) Janitor(ctx context.Context) {
 	}
 }
 
-// Close disconnects every screen within two seconds; their browsers
-// reconnect to the next server.
+// Close disconnects every screen within two seconds; their browsers reconnect to the next server.
 func (s *Server) Close() {
 	var conns []*websocket.Conn
 	s.mu.Lock()

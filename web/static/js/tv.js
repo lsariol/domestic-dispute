@@ -559,8 +559,7 @@ function fmReveal(s) {
     el,
     update(s) {
       const fm = s.fm;
-      // A reloaded screen shows what's revealed without flipping; answers that
-      // arrive live flip in one after another, after the last points land.
+      // A reloaded screen shows revealed answers as they are; live ones flip in turn after the points land.
       const animate = !first || fm.step === 0;
       for (let t = 0; t < 2; t++) {
         let n = 0;

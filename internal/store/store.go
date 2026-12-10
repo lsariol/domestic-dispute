@@ -1,5 +1,4 @@
-// Package store keeps game sessions and question use in SQLite, so a
-// restart or a refreshed browser doesn't lose a game.
+// Package store keeps game sessions and question use in SQLite, so a restart doesn't lose a game.
 package store
 
 import (
@@ -163,8 +162,7 @@ func (s *Store) SessionByPairCode(ctx context.Context, code string) (string, err
 	return id, nil
 }
 
-// Prune deletes sessions idle since before, and never-paired ones idle
-// since unpairedBefore. It returns how many it deleted.
+// Prune deletes sessions idle since before, and never-paired ones since unpairedBefore, and returns the count.
 func (s *Store) Prune(ctx context.Context, before, unpairedBefore time.Time) (int64, error) {
 	res, err := s.db.ExecContext(ctx, `
 		DELETE FROM sessions

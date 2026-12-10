@@ -95,8 +95,7 @@ type rawMeta struct {
 	GameModes  []string `json:"game_modes"`
 }
 
-// Load reads a questions folder: the catalogue, the curation metadata and
-// the answer metadata.
+// Load reads a questions folder: the catalogue, the curation metadata and the answer metadata.
 func Load(dir string) (*Bank, Report, error) {
 	return LoadFS(os.DirFS(dir), dir)
 }
@@ -206,8 +205,7 @@ func (b *Bank) Aliases(id string) *QuestionAliases {
 	return b.aliases[id]
 }
 
-// Pick draws a question of the mode that isn't excluded, preferring the
-// least used ones; it reuses questions only when every one is excluded.
+// Pick draws an unexcluded question of the mode, least used first, reusing questions only when all are excluded.
 func (b *Bank) Pick(m Mode, exclude map[string]bool, uses map[string]int, rng *rand.Rand) (*Question, bool) {
 	ids := b.candidates(m, exclude, uses)
 	if len(ids) == 0 {
@@ -245,9 +243,7 @@ func (b *Bank) candidates(m Mode, exclude map[string]bool, uses map[string]int) 
 // FastMoneyTarget is the combined score the two contestants play for.
 const FastMoneyTarget = 200
 
-// PickFastMoney draws n different fast money questions whose best two
-// answers add up to at least the target, so winning is possible. It reuses
-// questions played this session only when the unplayed ones can't reach it.
+// PickFastMoney draws n Fast Money questions whose top two answers reach the target, avoiding repeats when it can.
 func (b *Bank) PickFastMoney(n int, exclude map[string]bool, uses map[string]int, rng *rand.Rand) ([]*Question, bool) {
 	if len(b.modes[FastMoney]) < n {
 		return nil, false
@@ -287,8 +283,7 @@ func (b *Bank) PickFastMoney(n int, exclude map[string]bool, uses map[string]int
 	return nil, false
 }
 
-// bestFastMoney is the n unexcluded questions with the highest top two, if
-// they reach the target: the set a random draw may miss in a thin pool.
+// bestFastMoney is the n unexcluded questions with the highest top two, if they reach the target.
 func (b *Bank) bestFastMoney(n int, exclude map[string]bool) []*Question {
 	var pool []*Question
 	for _, id := range b.modes[FastMoney] {

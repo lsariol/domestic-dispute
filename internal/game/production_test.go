@@ -23,9 +23,7 @@ func (d bankDeck) PickFastMoney(n int, exclude map[string]bool) ([]*questions.Qu
 	return d.bank.PickFastMoney(n, exclude, nil, d.rng)
 }
 
-// TestProductionGames plays a night of complete games, rematches included,
-// on the questions folder named by FEUD_QUESTIONS. Every view is checked for
-// hidden answers, aliases and clarifications; output names IDs only.
+// TestProductionGames plays a night of games on FEUD_QUESTIONS, checking every view for leaks by ID.
 func TestProductionGames(t *testing.T) {
 	dir := os.Getenv("FEUD_QUESTIONS")
 	if dir == "" || dir == "demo" {
@@ -100,8 +98,7 @@ func TestProductionGames(t *testing.T) {
 	}
 }
 
-// strikeOut takes three strikes and a failed steal: only the face-off
-// answer is banked.
+// strikeOut takes three strikes and a failed steal, banking only the face-off answer.
 func (h *harness) strikeOut() {
 	h.t.Helper()
 	for range MaxStrikes {
@@ -112,9 +109,7 @@ func (h *harness) strikeOut() {
 	h.phase(PhaseRoundOver)
 }
 
-// playBoard plays the board in control: a wrong guess for a strike, the
-// second answer by an alias where one is accepted outright, a repeat, then
-// the rest by their survey wording.
+// playBoard plays the board in control: a strike, an alias, a repeat, then the rest by survey wording.
 func (h *harness) playBoard(bank *questions.Bank) {
 	h.t.Helper()
 	r := h.round()
@@ -150,8 +145,7 @@ func (h *harness) playBoard(bank *questions.Bank) {
 	h.phase(PhaseRoundOver)
 }
 
-// playFastMoney plays both turns with the top two answers, the second
-// player first repeating the first player's answer. It reports a win.
+// playFastMoney plays both turns with the top two answers, the second player repeating first; true on a win.
 func (h *harness) playFastMoney(bank *questions.Bank) bool {
 	h.t.Helper()
 	g := h.s.Game

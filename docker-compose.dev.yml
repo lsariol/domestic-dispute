@@ -1,7 +1,4 @@
-# Local run on Docker Desktop, on top of docker-compose.yml:
-#   docker network create spark   (once)
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
-# Then open http://localhost:3201 (on this computer only).
+# Local overrides for docker-compose.yml with the made-up questions; the README shows how to run it.
 services:
   feud:
     ports:

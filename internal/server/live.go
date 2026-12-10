@@ -114,8 +114,7 @@ func (l *live) apply(c game.Command) error {
 	return nil
 }
 
-// changed saves the session, re-arms its timer and updates every screen.
-// Call with l.mu held.
+// changed saves the session, re-arms its timer and updates every screen; call with l.mu held.
 func (l *live) changed() {
 	l.persist()
 	l.arm()
