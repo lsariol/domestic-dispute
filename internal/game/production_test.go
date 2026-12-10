@@ -185,7 +185,7 @@ func (h *harness) playFastMoney(bank *questions.Bank) bool {
 	h.phase(PhaseFMReveal)
 	h.do(Command{Name: "fmRevealAll"})
 	v := h.s.View(RoleTV, h.now).FM
-	h.do(Command{Name: "fmReveal"})
+	h.do(Command{Name: "next"}) // the phone's Celebrate button
 	h.phase(PhaseFinale)
 	return v.Won
 }

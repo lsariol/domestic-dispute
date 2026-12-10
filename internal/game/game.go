@@ -208,6 +208,14 @@ func (s *Session) next(env Env, _ Command) error {
 		s.Phase = PhaseFMSetup
 		s.emit(Event{Kind: "fm_setup"})
 		return nil
+	case PhaseFMReveal:
+		// "Celebrate" on the phone, once every answer has its points
+		if fm := g.FM; fm == nil || fm.Step < fmRevealSteps {
+			return Error("Reveal the rest of the Fast Money answers first.")
+		}
+		s.Phase = PhaseFinale
+		s.emit(Event{Kind: "finale", Team: g.Winner})
+		return nil
 	case PhaseFinale:
 		s.Phase = PhaseHighlights
 		s.emit(Event{Kind: "highlights"})

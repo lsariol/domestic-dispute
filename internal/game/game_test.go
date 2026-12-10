@@ -573,6 +573,9 @@ func TestFastMoney(t *testing.T) {
 			}
 		}
 		if step < 10 {
+			if step == 3 {
+				h.fail(Command{Name: "next"}) // Celebrate isn't offered mid-reveal
+			}
 			h.do(Command{Name: "fmReveal"})
 		}
 	}
@@ -581,7 +584,7 @@ func TestFastMoney(t *testing.T) {
 	if v.Total != want || !v.Won || !v.Final {
 		t.Fatalf("total %d won %v, want %d", v.Total, v.Won, want)
 	}
-	h.do(Command{Name: "fmReveal"})
+	h.do(Command{Name: "next"}) // the phone's Celebrate button
 	h.phase(PhaseFinale)
 	h.do(Command{Name: "next"})
 	h.phase(PhaseHighlights)
