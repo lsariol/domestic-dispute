@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.0 (2026-12-11)
+## v0.1.0 (2026-12-10)
 
 The first version of Domestic Dispute: a complete game night on a TV and one phone.
 
