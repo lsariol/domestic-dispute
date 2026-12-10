@@ -218,7 +218,7 @@ func score(g, k form) int {
 		return scoreCompact
 	case near(g.compact, k.compact):
 		return scoreSpelling
-	case covers(g.content, k.content) && len(g.content) <= len(k.content)+3:
+	case covers(g.content, k.content) && len(g.content) <= len(k.content)+2:
 		return scoreContains
 	case covers(k.content, g.content) && 2*len(g.content) >= len(k.content) && longest(g.content) >= 4:
 		return scorePart
