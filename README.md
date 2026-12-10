@@ -63,8 +63,9 @@ Press **F** on the TV for full screen and click once to turn on sound. Press
 **P** to show a new pairing code if the controller phone is lost.
 
 `go run ./cmd/feud help` lists the other commands. `feud check` loads the
-question files and prints counts, never their content. To check a real
-questions folder against the judge, again printing counts and IDs only:
+question files and prints counts, never their content, and exits with 1 if
+they aren't ready. To check a real questions folder against the judge, again
+printing counts and IDs only:
 
 ```bash
 FEUD_QUESTIONS=/path/to/questions go test -run TestCatalogue -v ./internal/judge
