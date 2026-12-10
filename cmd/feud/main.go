@@ -3,6 +3,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -118,7 +119,7 @@ func runServe(args []string) int {
 	}
 	defer db.Close()
 
-	srv, err := server.New(ctx, server.Options{Log: log, Store: db, Bank: bank, Version: version(), ClientIP: os.Getenv("FEUD_CLIENT_IP_HEADER")})
+	srv, err := server.New(ctx, server.Options{Log: log, Store: db, Bank: bank, Version: version(), ClientIP: os.Getenv("FEUD_CLIENT_IP_HEADER"), Theme: os.Getenv("FEUD_THEME")})
 	if err != nil {
 		log.Error("server not started", "component", "http", "err", err)
 		return 1
@@ -127,7 +128,7 @@ func runServe(args []string) int {
 	hs := &http.Server{Addr: addr(), Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	errc := make(chan error, 1)
 	go func() { errc <- hs.ListenAndServe() }()
-	log.Info("server started", "component", "http", "addr", hs.Addr)
+	log.Info("server started", "component", "http", "addr", hs.Addr, "theme", cmp.Or(os.Getenv("FEUD_THEME"), "classic"))
 
 	select {
 	case err := <-errc:

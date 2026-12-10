@@ -28,6 +28,9 @@ game and one phone runs it, so nobody has to sit out as the host.
   phone, or end the game.
 - Refreshing a screen, losing the connection or restarting the server
   doesn't lose the game. Questions already played aren't repeated.
+- A Christmas theme for the holidays, with falling snow, fairy lights, a
+  waving Santa, answers wrapped as snowy presents and sleigh bells. It's set
+  with `FEUD_THEME`; the classic look is the default.
 
 ## Requirements
 
@@ -65,6 +68,7 @@ Everything is read from the environment.
 | `FEUD_QUESTIONS` | `<data folder>/questions` | Folder with the question files, or `demo` for the built-in made-up questions |
 | `FEUD_CLIENT_IP_HEADER` | | Header holding the client's address behind a proxy, for rate limits |
 | `FEUD_VERSION` | `dev` | Version it reports |
+| `FEUD_THEME` | `classic` | How the TV and controller look: `classic`, or `christmas` for snow, Santa and sleigh bells |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 
 ### Questions

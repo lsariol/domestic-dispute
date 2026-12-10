@@ -18,7 +18,7 @@ export function unlock() {
 
 export function ready() { return !!ctx && ctx.state === "running"; }
 
-function tone(freq, start, dur, { type = "sine", gain = 0.25, slide = 0, attack = 0.01 } = {}) {
+export function tone(freq, start, dur, { type = "sine", gain = 0.25, slide = 0, attack = 0.01 } = {}) {
   const a = audio();
   if (!a || a.state !== "running") return;
   const t = a.currentTime + start;
@@ -35,7 +35,7 @@ function tone(freq, start, dur, { type = "sine", gain = 0.25, slide = 0, attack 
   o.stop(t + dur + 0.05);
 }
 
-function noise(start, dur, gain = 0.15, hp = 800) {
+export function noise(start, dur, gain = 0.15, hp = 800) {
   const a = audio();
   if (!a || a.state !== "running") return;
   const t = a.currentTime + start;

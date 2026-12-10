@@ -1,0 +1,207 @@
+/* Christmas: a snowy night, wrapped presents for answers and snow on everything. */
+:root {
+  --navy: #06152b;
+  --navy-2: #0b2440;
+  --gold: #ffd45c;
+  --gold-2: #ffae2b;
+  --team-a: #ff4d5e;
+  --team-b: #4fc3ff;
+  --slot: #d42a35;
+  --slot-2: #8e1520;
+  --muted: #b4c6e6;
+  --pine: #1a8a4c;
+  --pine-2: #0e5a31;
+  --snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d8e6fb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 13 Q12 3 27 10 Q38 15 50 8 Q64 1 78 10 Q90 16 104 8 Q113 4 120 13 L120 22 Q112 22 109 26 Q107 33 103 26 Q99 21 88 23 L62 23 Q54 23 52 29 Q50 34 47 28 Q45 23 37 23 L18 23 Q12 23 11 27 Q10 30 8 27 Q6 22 0 22 Z'/%3E%3C/svg%3E");
+}
+
+html, body { background: #030a16; }
+#viewport {
+  background:
+    radial-gradient(ellipse at 80% -5%, rgba(255, 244, 214, 0.16), transparent 40%),
+    radial-gradient(ellipse at 50% 120%, rgba(43, 212, 125, 0.16), transparent 55%),
+    linear-gradient(180deg, #0b2440, #06152b 60%, #071a22);
+}
+#stage { background: transparent; }
+#xmas-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* A string of lights across the top of every screen */
+.xmas-lights { position: absolute; left: 0; top: 0; width: 1920px; height: 56px; pointer-events: none; z-index: 12; }
+.xmas-lights .wire { fill: none; stroke: #1d3b2a; stroke-width: 3; }
+.xmas-lights .bulb { animation: twinkle 1.4s ease-in-out infinite alternate; }
+.xmas-lights .bulb:nth-of-type(3n) { animation-duration: 1.9s; }
+.xmas-lights .bulb:nth-of-type(4n+1) { animation-duration: 1.1s; animation-delay: -0.5s; }
+.xmas-lights .bulb:nth-of-type(5n+2) { animation-delay: -0.9s; }
+.xmas-lights .c0 { fill: #ff3b4a; filter: drop-shadow(0 0 7px #ff3b4a); }
+.xmas-lights .c1 { fill: #ffd45c; filter: drop-shadow(0 0 7px #ffd45c); }
+.xmas-lights .c2 { fill: #3fe08a; filter: drop-shadow(0 0 7px #3fe08a); }
+.xmas-lights .c3 { fill: #4fc3ff; filter: drop-shadow(0 0 7px #4fc3ff); }
+.xmas-lights .c4 { fill: #ff8ad8; filter: drop-shadow(0 0 7px #ff8ad8); }
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+.board-screen { padding-top: 58px; }
+.fm-reveal { padding-top: 54px; }
+
+/* Snow piled on top of things */
+.slots, .team-panel, .bank, .lobby-team, .vs-team, .pair, .contestant, .award, .overlay-card, .fm-board, .final, .fm-line { position: relative; }
+.slot-front::before, .slot-back::before, .slots::before, .team-panel::before, .bank::before, .lobby-team::before, .vs-team::before, .pair::before,
+.contestant::before, .award::before, .summary-card::before, .overlay-card::before, .fm-board::before, .final::before, .fm-line::before {
+  content: ""; position: absolute; left: -7px; right: -7px; top: -13px; height: 30px; z-index: 6; pointer-events: none;
+  background: var(--snow) repeat-x left top / 120px 34px;
+  border-radius: 24px 24px 0 0;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35));
+}
+.slots::before { top: -20px; left: -12px; right: -12px; height: 40px; background-size: 160px 46px; }
+.summary-card::before, .overlay-card::before { top: -18px; height: 38px; background-size: 150px 42px; }
+/* The snow sits on each face of a present, so it turns over with the box. */
+.slot-front::before, .slot-back::before { left: -7px; right: -7px; top: -14px; height: 24px; background-size: 96px 28px; }
+/* A flipped face clips what sticks out of it, so the fresh snow sits just inside. */
+.slot-back::before { left: 0; right: 0; top: 0; height: 18px; background-size: 80px 23px; border-radius: 11px 11px 0 0; }
+.slot:nth-child(2n) .slot-front::before, .slot:nth-child(2n) .slot-back::before { background-position: 40px 0; }
+.slot:nth-child(3n) .slot-front::before, .slot:nth-child(3n) .slot-back::before { background-position: 70px 0; }
+.team-panel { padding-top: 14px; }
+
+/* An opened present's snow settles back slowly. */
+.slot.flip .slot-back::before { animation: snow-on 3.5s ease-out 0.9s both; }
+@keyframes snow-on {
+  from { transform: scaleY(0.2); transform-origin: bottom; opacity: 0; }
+  to { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+}
+
+/* Icicles under the board */
+.slots::after {
+  content: ""; position: absolute; left: 30px; right: 30px; bottom: -26px; height: 26px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 26'%3E%3Cpath fill='%23dff1ff' fill-opacity='0.85' d='M0 0 H90 L84 0 L80 14 L76 0 L58 0 L54 24 L49 0 L33 0 L30 10 L27 0 L14 0 L10 18 L6 0 Z'/%3E%3C/svg%3E") repeat-x left top / 90px 26px;
+}
+
+/* The board: a candy-cane frame full of wrapped presents */
+.slots {
+  border: 8px solid transparent;
+  background:
+    linear-gradient(180deg, #0a1b31, #061224) padding-box,
+    repeating-linear-gradient(45deg, #e3263a 0 18px, #fff 18px 36px) border-box;
+  box-shadow: 0 0 60px rgba(255, 80, 90, 0.25), 0 0 0 2px #ffffff22;
+}
+.slot-front {
+  background:
+    linear-gradient(90deg, transparent calc(50% - 14px), #ffd45c calc(50% - 14px), #f0b43a calc(50% + 14px), transparent calc(50% + 14px)),
+    linear-gradient(180deg, transparent calc(50% - 10px), #ffd45c calc(50% - 10px), #f0b43a calc(50% + 10px), transparent calc(50% + 10px)),
+    linear-gradient(180deg, var(--slot), var(--slot-2));
+  border: 3px solid #ff8a93;
+}
+.slot:nth-child(3n+2) .slot-front {
+  background:
+    linear-gradient(90deg, transparent calc(50% - 14px), #f3f6ff calc(50% - 14px), #c9d6f2 calc(50% + 14px), transparent calc(50% + 14px)),
+    linear-gradient(180deg, transparent calc(50% - 10px), #f3f6ff calc(50% - 10px), #c9d6f2 calc(50% + 10px), transparent calc(50% + 10px)),
+    linear-gradient(180deg, var(--pine), var(--pine-2));
+  border-color: #6fe3a3;
+}
+.slot-n { width: 78px; height: 78px; font-size: 46px; background: radial-gradient(circle at 35% 30%, #fff3c4, #ffd45c 45%, #d99a1e); color: #7a1018; border: 4px solid #fff6dd; box-shadow: 0 0 0 4px #00000033, 0 6px 12px #0007; }
+.slot-back { background: linear-gradient(180deg, #23a35c, #10653a); border: 3px solid #9ff0c4; }
+.slot-pts { background: #8e1520; color: #ffe9a8; border-left-color: #9ff0c4; }
+.slot.missed .slot-back { background: linear-gradient(180deg, #48607e, #2d3e57); border-color: #a9c6e8; color: #e3eefc; }
+.slot.missed .slot-pts { background: #22314a; color: #cfe0f5; border-color: #a9c6e8; }
+
+.pill { background: rgba(227, 38, 58, 0.2); border-color: rgba(255, 212, 92, 0.6); }
+.pill::after { content: " 🎄"; }
+.bank { background: #3a0a10cc; }
+.bank .small-caps::before { content: "🎁 "; }
+.strike.on { color: #fff; border-color: #ff3045; background: repeating-linear-gradient(45deg, #e3263a 0 10px, #b5101f 10px 20px); text-shadow: 0 0 14px #ff0000; }
+.status { background: rgba(4, 12, 24, 0.55); }
+
+/* Strikes made of candy canes */
+.big-x span {
+  color: transparent;
+  background: repeating-linear-gradient(45deg, #ff2a3a 0 34px, #ffffff 34px 68px);
+  -webkit-background-clip: text; background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 30px #ff0010) drop-shadow(0 0 4px #fff);
+}
+
+/* The welcome screen */
+.welcome .title { position: relative; }
+.welcome .title::before {
+  content: ""; position: absolute; left: -66px; top: -52px; width: 230px; height: 180px; transform: rotate(-24deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 180'%3E%3Cpath fill='%23d42a35' d='M28 136 C40 70 90 20 150 22 C190 24 214 52 206 96 C200 70 182 58 166 64 C178 88 186 112 192 136 Z'/%3E%3Cpath fill='%23a01822' d='M150 22 C190 24 214 52 206 96 C200 70 182 58 166 64 C160 46 156 34 150 22 Z'/%3E%3Crect x='14' y='126' width='196' height='44' rx='22' fill='%23ffffff'/%3E%3Ccircle cx='204' cy='104' r='24' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.45));
+  animation: hat-wobble 4s ease-in-out infinite;
+  transform-origin: 30% 90%;
+}
+@keyframes hat-wobble { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(-17deg); } }
+.welcome .glow { text-shadow: 0 0 40px rgba(255, 212, 92, 0.6), 0 8px 0 #9a1420; }
+.welcome .pair { background: rgba(8, 22, 44, 0.75); border: 3px solid rgba(255, 212, 92, 0.5); z-index: 3; }
+
+.screen > .xmas-santa { position: absolute; left: 40px; bottom: 30px; width: 400px; z-index: 2; animation: santa-bob 3s ease-in-out infinite; transform-origin: bottom center; }
+.xmas-santa .arm { transform-box: view-box; transform-origin: 300px 290px; animation: wave 1.1s ease-in-out infinite alternate; }
+.xmas-santa .eyes { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+@keyframes santa-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+@keyframes wave { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+
+.screen > .xmas-bubble {
+  position: absolute; left: 150px; bottom: 612px; z-index: 3; background: #fff; color: #9a1420; font-size: 40px; font-weight: 900;
+  padding: 14px 30px; border-radius: 40px; box-shadow: 0 10px 30px #0008; transform-origin: bottom left;
+  animation: bubble 7s ease-in-out infinite;
+}
+.xmas-bubble::after { content: ""; position: absolute; left: 34px; bottom: -22px; border: 14px solid transparent; border-top: 18px solid #fff; border-left-width: 4px; }
+@keyframes bubble { 0%, 8% { transform: scale(0); } 14%, 70% { transform: scale(1); } 76%, 100% { transform: scale(0); } }
+
+.screen > .xmas-tree { position: absolute; right: 50px; bottom: 30px; width: 360px; z-index: 2; }
+.xmas-tree .star { transform-box: fill-box; transform-origin: center; animation: star 2.4s ease-in-out infinite; }
+.xmas-tree .ornament { animation: twinkle 1.3s ease-in-out infinite alternate; }
+.xmas-tree .ornament:nth-of-type(2n) { animation-delay: -0.6s; animation-duration: 1.7s; }
+.xmas-tree .ornament:nth-of-type(3n) { animation-delay: -1.1s; }
+@keyframes star { 0%, 100% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 6px #ffd45c); } 50% { transform: scale(1.15) rotate(8deg); filter: drop-shadow(0 0 22px #ffe58a); } }
+
+.screen > .xmas-ground {
+  position: absolute; left: -20px; right: -20px; bottom: -10px; height: 110px; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 340px 90px at 10% 100%, #f4f8ff 98%, transparent 100%),
+    radial-gradient(ellipse 420px 80px at 38% 100%, #e9f1fd 98%, transparent 100%),
+    radial-gradient(ellipse 380px 95px at 66% 100%, #f4f8ff 98%, transparent 100%),
+    radial-gradient(ellipse 360px 85px at 92% 100%, #e9f1fd 98%, transparent 100%);
+  filter: drop-shadow(0 -4px 10px rgba(180, 210, 255, 0.35));
+}
+
+.screen > .xmas-sleigh { position: absolute; top: 60px; left: 0; width: 520px; z-index: 1; pointer-events: none; animation: sleigh 22s linear infinite; }
+.xmas-sleigh .nose { filter: drop-shadow(0 0 8px #ff2a2a); animation: twinkle 0.6s ease-in-out infinite alternate; }
+@keyframes sleigh {
+  0% { transform: translate(2000px, 60px) rotate(-4deg); }
+  30% { transform: translate(-600px, -40px) rotate(-6deg); }
+  100% { transform: translate(-600px, -40px) rotate(-6deg); }
+}
+
+/* Santa pops up to cheer the winners */
+.screen > .xmas-cheer { position: absolute; right: 60px; bottom: -40px; width: 340px; z-index: 2; animation: pop-up 1s cubic-bezier(.3, 1.5, .5, 1) 0.8s both; }
+.xmas-cheer .arm { transform-box: view-box; transform-origin: 300px 290px; animation: wave 0.6s ease-in-out infinite alternate; }
+.screen > .xmas-cheer + .xmas-bubble { left: auto; right: 220px; bottom: 420px; animation: pop-up-bubble 0.5s ease-out 1.6s both; }
+.xmas-cheer + .xmas-bubble::after { left: auto; right: 40px; border-left-width: 14px; border-right-width: 4px; }
+@keyframes pop-up-bubble { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes pop-up { from { transform: translateY(110%); } to { transform: translateY(0); } }
+
+/* Little touches everywhere else */
+.players li::before, .notes li::before { content: "❄ "; color: #cfe6ff; }
+.heading, .round-title, .fm-title { text-shadow: 0 8px 0 #8e1520, 0 0 30px rgba(255, 212, 92, 0.35); }
+.round-title.sudden { color: #9fe6ff; text-shadow: 0 10px 0 #1b4a7a, 0 0 40px #9fe6ff; }
+.round-title::after { content: " 🎄"; font-size: 0.6em; }
+.round-title.sudden::after { content: " ❄️"; }
+.summary-card, .award { background: linear-gradient(180deg, #123a2a, #0a1d18); }
+.overlay-card { background: #0b2440; }
+.fm-board { border: 8px solid transparent; background: linear-gradient(180deg, #0a1b31, #061224) padding-box, repeating-linear-gradient(45deg, #e3263a 0 18px, #fff 18px 36px) border-box; }
+.fm-cell { background: linear-gradient(180deg, var(--slot), var(--slot-2)); }
+.fm-cell .fm-pts { background: #5a0c14; }
+.fm-cell.shown .fm-ans, .fm-cell.scored .fm-pts { background: linear-gradient(180deg, #23a35c, #10653a); }
+.timer { background: radial-gradient(circle at 50% 40%, #12304f, #050d1a); box-shadow: 0 0 0 10px #e3263a55, 0 0 50px rgba(255, 212, 92, 0.3); }
+.progress-fill { background: repeating-linear-gradient(45deg, #e3263a 0 20px, #fff 20px 40px); }
+.progress-fill.won { background: repeating-linear-gradient(45deg, #23a35c 0 20px, #dff7e9 20px 40px); }
+.guess { box-shadow: 0 30px 80px #000c, 0 0 0 12px #ffffff22; }
+.guess.good { background: #1f9a55; }
+
+/* Confetti in Christmas colours */
+.confetti i:nth-child(4n+1) { background: #e3263a !important; }
+.confetti i:nth-child(4n+2) { background: #23a35c !important; }
+.confetti i:nth-child(4n+3) { background: #ffd45c !important; }
+.confetti i:nth-child(4n) { background: #ffffff !important; border-radius: 50%; width: 22px; height: 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-sleigh { display: none; }
+  .xmas-santa, .xmas-santa .arm, .xmas-lights .bulb, .xmas-tree .ornament, .welcome .title::before { animation: none; }
+}

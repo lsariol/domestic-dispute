@@ -89,7 +89,10 @@ async function drain() {
     app.lastSeq = Math.max(app.lastSeq, ev.seq);
     if (fresh && ev.kind === "guess") await animateGuess(ev, msg.state, prev);
     show(msg, prev);
-    if (fresh) effects(ev, msg.state, prev);
+    if (fresh) {
+      effects(ev, msg.state, prev);
+      window.dispatchEvent(new CustomEvent("feud:event", { detail: { event: ev, state: msg.state, prev } }));
+    }
   }
   app.busy = false;
 }
@@ -119,6 +122,8 @@ function show(msg, prev) {
   }
   if (app.screen.update) app.screen.update(s, prev);
   overlays(s);
+  // Themes decorate the screen that's showing.
+  window.dispatchEvent(new CustomEvent("feud:screen", { detail: { state: s, screen: app.screen.el } }));
 }
 
 function overlays(s) {

@@ -3,6 +3,7 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -37,7 +39,12 @@ type Options struct {
 	Bank     *questions.Bank
 	Version  string
 	ClientIP string // header holding the client's address, or "" for the connection's
+	Theme    string // one of Themes; "" is classic
 }
+
+// Themes are the looks the pages can wear. Every theme but classic adds
+// themes/<name>/<page>.css and .js on top of the classic pages.
+var Themes = []string{"classic", "christmas"}
 
 // Server is the HTTP handler and the sessions it runs.
 type Server struct {
@@ -49,6 +56,7 @@ type Server struct {
 	clientIP string
 	limits   *limiter
 	static   http.Handler
+	pages    map[string][]byte
 
 	mu       sync.Mutex
 	sessions map[string]*live
@@ -67,11 +75,44 @@ func New(ctx context.Context, o Options) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("web: %w", err)
 	}
+	pages, err := themedPages(assets, o.Theme)
+	if err != nil {
+		return nil, err
+	}
 	return &Server{
 		log: o.Log, store: o.Store, bank: o.Bank, judge: judge.New(o.Bank), version: o.Version,
-		clientIP: o.ClientIP, limits: newLimiter(), static: http.FileServerFS(assets),
+		clientIP: o.ClientIP, limits: newLimiter(), static: http.FileServerFS(assets), pages: pages,
 		sessions: map[string]*live{}, uses: uses,
 	}, nil
+}
+
+// themedPages reads the TV and controller pages and links the theme's files into them.
+func themedPages(assets fs.FS, theme string) (map[string][]byte, error) {
+	if theme == "" {
+		theme = "classic"
+	}
+	if !slices.Contains(Themes, theme) {
+		return nil, fmt.Errorf("web: unknown theme %q; set FEUD_THEME to one of %s", theme, strings.Join(Themes, ", "))
+	}
+	pages := map[string][]byte{}
+	for _, name := range []string{"tv", "remote"} {
+		data, err := fs.ReadFile(assets, name+".html")
+		if err != nil {
+			return nil, fmt.Errorf("web: %w", err)
+		}
+		if theme != "classic" {
+			base := "themes/" + theme + "/" + name
+			for _, ext := range []string{".css", ".js"} {
+				if _, err := fs.Stat(assets, base+ext); err != nil {
+					return nil, fmt.Errorf("web: theme %q is missing %s: %w", theme, base+ext, err)
+				}
+			}
+			tags := fmt.Sprintf("<link rel=\"stylesheet\" href=\"/static/%[1]s.css\">\n<script type=\"module\" src=\"/static/%[1]s.js\"></script>\n</head>", base)
+			data = bytes.Replace(data, []byte("</head>"), []byte(tags), 1)
+		}
+		pages[name+".html"] = data
+	}
+	return pages, nil
 }
 
 // Handler routes every request.
@@ -109,8 +150,8 @@ func noCache(h http.Handler) http.Handler {
 
 func (s *Server) page(name string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		data, err := fs.ReadFile(web.Files, "static/"+name)
-		if err != nil {
+		data, ok := s.pages[name]
+		if !ok {
 			http.Error(w, "page missing", http.StatusInternalServerError)
 			return
 		}

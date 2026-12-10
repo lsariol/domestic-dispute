@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -18,6 +19,7 @@ import (
 	"github.com/lsariol/feud/internal/game"
 	"github.com/lsariol/feud/internal/questions"
 	"github.com/lsariol/feud/internal/store"
+	"github.com/lsariol/feud/web"
 )
 
 type rig struct {
@@ -341,5 +343,27 @@ func TestPagesAndHealth(t *testing.T) {
 	}
 	if resp, _ := http.Get(r.ts.URL + "/api/qr/bad!!"); resp.StatusCode != http.StatusBadRequest {
 		t.Fatalf("bad qr code: %d", resp.StatusCode)
+	}
+}
+
+func TestThemes(t *testing.T) {
+	assets, err := fs.Sub(web.Files, "static")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, theme := range Themes {
+		pages, err := themedPages(assets, theme)
+		if err != nil {
+			t.Fatalf("%s: %v", theme, err)
+		}
+		for name, data := range pages {
+			linked := strings.Contains(string(data), "/static/themes/")
+			if linked != (theme != "classic") {
+				t.Errorf("%s %s: theme files linked = %v", theme, name, linked)
+			}
+		}
+	}
+	if _, err := themedPages(assets, "halloween"); err == nil {
+		t.Error("an unknown theme was accepted")
 	}
 }

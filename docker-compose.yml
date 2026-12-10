@@ -27,6 +27,7 @@ services:
       - FEUD_ADDR=:3200
       - FEUD_DATA_DIR=/data
       - FEUD_CLIENT_IP_HEADER=CF-Connecting-IP   # set by Cloudflare; the port is reachable only on spark
+      - FEUD_THEME=christmas                     # classic the rest of the year
       - LOG_LEVEL=info
     volumes:
       - /srv/server/storage/feud/data:/data
