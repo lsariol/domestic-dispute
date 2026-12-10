@@ -6,6 +6,7 @@ import { h, replace, teamClass } from "./dom.js";
 const main = document.getElementById("main");
 const sheet = document.getElementById("sheet");
 const STORE = "feud.ctl";
+const BRAND = "Domestic Dispute";
 const JUDGE_DELAY = 1800; // matches the TV's suspense before a ruling shows
 
 const app = { conn: null, state: null, pair: null, key: null, screen: null, lastSeq: -1, sheetOpen: null };
@@ -61,7 +62,7 @@ async function start() {
     history.replaceState(null, "", "/remote");
   }
   if (!creds) {
-    replace(main, h("div.center", h("h1", "Feud"), h("p.lead", "Open Feud on the TV and scan its code with this phone's camera.")));
+    replace(main, h("div.center", h("img.logo", { src: "/static/logo.svg", alt: "" }), h("h1", "Domestic Dispute"), h("p.lead", "Open Domestic Dispute on the TV and scan its code with this phone's camera.")));
     return;
   }
   app.conn = connect({
@@ -80,7 +81,7 @@ function unpaired() {
   if (app.conn) app.conn.close();
   closeSheet();
   document.getElementById("admin-btn").hidden = true;
-  setTitle("Feud");
+  setTitle(BRAND);
   replace(main, h("div.center", h("h1", "Not the controller"), h("p.lead", "This phone isn't paired any more. To control the game, scan the code on the TV.")));
 }
 
@@ -99,7 +100,7 @@ function onMessage(msg) {
 
 // --- rendering ---
 const titles = {
-  welcome: "Feud", lobby: "Teams", intro: "Showdown", round_intro: "Next round", faceoff: "Face-off",
+  welcome: BRAND, lobby: "Teams", intro: "Showdown", round_intro: "Next round", faceoff: "Face-off",
   play_or_pass: "Play or pass", play: "Playing", steal: "Steal", round_over: "Round over", game_over: "Game over",
   fm_setup: "Fast Money", fm_ready: "Fast Money", fm_turn: "Fast Money", fm_review: "Check answers",
   fm_reveal: "Reveal", finale: "Champions", highlights: "Highlights",
@@ -120,7 +121,7 @@ function keyOf(s) {
 
 function render(prev, ev) {
   const s = app.state;
-  setTitle(titles[s.phase] || "Feud");
+  setTitle(titles[s.phase] || BRAND);
   document.getElementById("admin-btn").hidden = s.phase === "welcome";
   const key = keyOf(s);
   if (key !== app.key || !app.screen || !app.screen.update) {
@@ -146,7 +147,7 @@ function questionCard(r) {
 }
 
 const screens = {
-  unknown: () => waitBox("Feud", "Loading…"),
+  unknown: () => waitBox(BRAND, "Loading…"),
   welcome: () => waitBox("Paired", "Waiting for the TV…"),
   lobby,
   intro(s) {

@@ -3,7 +3,7 @@ name: feud
 x-lighthouse:
   deploy: releases                               # deployed on each version tag
 
-# Feud has no secrets. Its data folder holds the SQLite database and, in
+# Domestic Dispute has no secrets. Its data folder holds the SQLite database and, in
 # questions/, the survey files, which never go in this repository.
 
 services:

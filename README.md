@@ -1,7 +1,8 @@
-# Feud
+# Domestic Dispute
 
-A self-hosted survey party game for two teams in one room: a TV shows the
-game and one phone runs it, so nobody has to sit out as the host.
+Domestic Dispute is a self-hosted survey party game for two teams in one
+room: a TV shows the game and one phone runs it, so nobody has to sit out as
+the host.
 
 ## Features
 
@@ -52,6 +53,9 @@ Open <http://localhost:3200> on the computer acting as the TV and scan the QR
 code with a phone on the same network. The QR code uses the address the TV
 opened, so open the TV page by the computer's network address (for example
 `http://192.168.1.20:3200`) rather than `localhost` when pairing a real phone.
+
+The server program and its settings keep the short name `feud`: the
+command is `feud`, and every setting starts with `FEUD_`.
 
 Press **F** on the TV for full screen and click once to turn on sound. Press
 **P** to show a new pairing code if the controller phone is lost.

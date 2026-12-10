@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Domestic Dispute">
+  <g stroke="#ffc83d" stroke-width="2.4" stroke-linejoin="round">
+    <path fill="#ff4d6d" transform="translate(-2.2 0.6) rotate(-4 20 40)" d="M32 8 L5 31 L12 31 L12 56 L33 56 L28.5 44 L35 33 L28 22 Z"/>
+    <path fill="#3fa9ff" transform="translate(2.2 0.6) rotate(4 44 40)" d="M32 8 L59 31 L52 31 L52 56 L33 56 L28.5 44 L35 33 L28 22 Z"/>
+  </g>
+</svg>

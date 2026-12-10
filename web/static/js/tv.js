@@ -52,7 +52,7 @@ async function start() {
   if (!creds || !creds.session) {
     const r = await postJSON("/api/sessions");
     if (!r.ok) {
-      replace(stage, h("div.screen.center", h("h1.title", "Feud"), h("p.big", r.data.error || "The server didn't answer. Refresh to try again.")));
+      replace(stage, h("div.screen.center", brand(true), h("p.big", r.data.error || "The server didn't answer. Refresh to try again.")));
       setTimeout(start, 10000);
       return;
     }
@@ -197,14 +197,21 @@ function confetti(el) {
   el.append(box);
 }
 
+// brand is the logo and the two-line wordmark; small for loading screens.
+function brand(small) {
+  return h(small ? "div.brand.small" : "div.brand",
+    h("img.brand-mark", { src: "/static/logo.svg", alt: "" }),
+    h("h1.title.glow.wordmark", h("span.wm-top", "Domestic"), h("span.wm-main", "Dispute")));
+}
+
 // --- screens ---
 const screens = {
   unknown(s) {
-    return { el: h("div.screen.center", h("h1.title", "Feud"), h("p.big", "Loading…")) };
+    return { el: h("div.screen.center", brand(true), h("p.big", "Loading…")) };
   },
 
   welcome() {
-    const el = h("div.screen.center.welcome", h("h1.title.glow", "FEUD"), h("p.tagline", "The survey says… you'd better be right."), h("div.pair-slot"));
+    const el = h("div.screen.center.welcome", brand(false), h("p.tagline", "Two teams. One survey. No peace at home."), h("div.pair-slot"));
     return {
       el,
       update() {

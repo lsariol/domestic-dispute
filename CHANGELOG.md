@@ -2,7 +2,7 @@
 
 ## v0.1.0 (2026-12-11)
 
-The first version: a complete game night on a TV and one phone.
+The first version of Domestic Dispute: a complete game night on a TV and one phone.
 
 ### Added
 

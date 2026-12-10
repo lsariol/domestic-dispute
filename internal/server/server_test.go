@@ -367,3 +367,37 @@ func TestThemes(t *testing.T) {
 		t.Error("an unknown theme was accepted")
 	}
 }
+
+func TestBranding(t *testing.T) {
+	r := newRig(t, nil)
+	for path, want := range map[string]string{"/": "<title>Domestic Dispute</title>", "/remote": "<title>Domestic Dispute controller</title>", "/static/logo.svg": "<svg", "/static/favicon.svg": "<svg"} {
+		resp, err := http.Get(r.ts.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != 200 || !strings.Contains(string(body), want) {
+			t.Errorf("%s: %d, missing %q", path, resp.StatusCode, want)
+		}
+	}
+	// The old name survives only in technical identifiers such as "feud:event".
+	err := fs.WalkDir(web.Files, "static", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := fs.ReadFile(web.Files, path)
+		if err != nil {
+			return err
+		}
+		for _, old := range []string{"Feud", "FEUD", "Family", "After Dark", "survey says", "Survey says"} {
+			if strings.Contains(string(data), old) {
+				t.Errorf("%s still says %q", path, old)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}

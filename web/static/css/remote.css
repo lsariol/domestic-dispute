@@ -22,6 +22,7 @@ h2 { font-size: 24px; }
 h3 { font-size: 16px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
 
 #bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: #0b1d4aee; backdrop-filter: blur(6px); border-bottom: 1px solid #ffffff1a; }
+.logo { width: 96px; height: 96px; margin: 0 auto 8px; display: block; }
 #bar-title { font-weight: 900; font-size: 20px; color: var(--gold); flex: 1; }
 #bar-status { font-size: 13px; background: var(--bad); padding: 4px 10px; border-radius: 999px; }
 #admin-btn { font-size: 22px; width: 48px; height: 44px; border-radius: 12px; border: 1px solid #ffffff33; background: #ffffff14; color: var(--text); }

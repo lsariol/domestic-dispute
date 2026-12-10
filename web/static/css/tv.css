@@ -49,8 +49,19 @@ h1, h2, h3, p { margin: 0; }
 .team-a { --team: var(--team-a); }
 .team-b { --team: var(--team-b); }
 
+/* The brand: the cracked-house mark beside the two-line wordmark */
+.brand { display: flex; align-items: center; gap: 44px; }
+.brand-mark { width: 270px; height: 270px; filter: drop-shadow(0 0 30px rgba(255, 200, 61, 0.35)) drop-shadow(0 10px 0 rgba(0, 0, 0, 0.35)); }
+.wordmark { display: flex; flex-direction: column; align-items: flex-start; line-height: 0.9; letter-spacing: 0; padding-bottom: 46px; }
+.wm-top { font-size: 92px; letter-spacing: 22px; color: var(--white); text-shadow: 0 6px 0 rgba(0, 0, 0, 0.4); padding-left: 10px; }
+.wm-main { font-size: 210px; letter-spacing: 8px; font-style: italic; transform: skewX(-4deg); }
+.brand.small { gap: 28px; }
+.brand.small .brand-mark { width: 150px; height: 150px; }
+.brand.small .wordmark { padding-bottom: 26px; }
+.brand.small .wm-top { font-size: 50px; letter-spacing: 12px; }
+.brand.small .wm-main { font-size: 116px; }
+
 /* Welcome and pairing */
-.welcome .title { font-size: 240px; }
 .pair { display: flex; align-items: center; gap: 50px; background: rgba(255, 255, 255, 0.06); padding: 34px 50px; border-radius: 30px; border: 2px solid rgba(255, 200, 61, 0.35); }
 .qr { width: 340px; height: 340px; border-radius: 16px; background: #fff; padding: 12px; }
 .pair-text { text-align: left; display: flex; flex-direction: column; gap: 6px; }

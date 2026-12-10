@@ -229,7 +229,7 @@ ${reindeer(20, true)}${reindeer(130, false)}${reindeer(240, false)}
 <g fill="#fff6c4"><circle cx="494" cy="70" r="3"/><circle cx="508" cy="92" r="2"/><circle cx="500" cy="112" r="2.5"/><circle cx="514" cy="80" r="1.6"/></g>`;
 
 const BUBBLES = { welcome: "Ho ho ho!", game_over: "Ho ho ho!", finale: "Merry Christmas!" };
-const TAGLINE = "The survey says… and Santa's checking it twice.";
+const TAGLINE = "Naughty or nice, the survey gets the final word.";
 
 function decorate(state, screen) {
   if (!stage.querySelector(":scope > .xmas-lights")) stage.append(lights());
