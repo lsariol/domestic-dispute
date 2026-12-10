@@ -44,6 +44,16 @@ var numbers = map[string]string{
 	"thirty": "30", "forty": "40", "fifty": "50", "hundred": "100",
 }
 
+// irregular maps plurals that don't end in a plain "s" to their singular:
+// "knives" is "knife". "Leaves" and "lives" are left out: they're verbs too.
+var irregular = map[string]string{
+	"knives": "knife", "wives": "wife", "wolves": "wolf", "shelves": "shelf",
+	"thieves": "thief", "halves": "half", "calves": "calf", "loaves": "loaf",
+	"scarves": "scarf", "hooves": "hoof", "elves": "elf", "selves": "self",
+	"men": "man", "women": "woman", "children": "child", "teeth": "tooth",
+	"feet": "foot", "mice": "mouse", "geese": "goose",
+}
+
 // Normalize returns the comparable form of a text: lower case, no accents
 // or punctuation, number words as digits, plurals and -ing folded.
 func Normalize(s string) string { return normalize(s).joined }
@@ -71,6 +81,9 @@ func normalize(s string) form {
 	for _, t := range raw {
 		if n, ok := numbers[t]; ok {
 			t = n
+		}
+		if one, ok := irregular[t]; ok {
+			t = one
 		}
 		b2.WriteString(t)
 		f.tokens = append(f.tokens, stem(t))
@@ -140,10 +153,31 @@ func near(a, b string) bool {
 	}
 	ra, rb := []rune(a), []rune(b)
 	tol := tolerance(min(len(ra), len(rb)))
-	if tol == 0 || abs(len(ra)-len(rb)) > tol || ra[0] != rb[0] {
+	if tol == 0 || ra[0] != rb[0] {
 		return false
 	}
-	return distance(ra, rb) <= tol
+	if abs(len(ra)-len(rb)) <= tol && distance(ra, rb) <= tol {
+		return true
+	}
+	// Doubled letters are the commonest slip ("brocolli"): in longer words,
+	// compare with every double made single. Short words keep them apart,
+	// since "diner" and "dinner" are different words.
+	if min(len(ra), len(rb)) < 8 {
+		return false
+	}
+	ca, cb := undouble(ra), undouble(rb)
+	return abs(len(ca)-len(cb)) <= tol && distance(ca, cb) <= tol
+}
+
+// undouble collapses each run of a repeated letter to one.
+func undouble(r []rune) []rune {
+	out := make([]rune, 0, len(r))
+	for i, c := range r {
+		if i == 0 || c != r[i-1] {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // distance is the optimal string alignment distance: insertions, deletions,

@@ -395,7 +395,7 @@ func covers(hay, needles []string) bool {
 	for _, n := range needles {
 		found := false
 		for _, h := range hay {
-			if h == n || near(h, n) {
+			if h == n || near(h, n) || derived(h, n) || derived(n, h) {
 				found = true
 				break
 			}
@@ -405,6 +405,26 @@ func covers(hay, needles []string) bool {
 		}
 	}
 	return true
+}
+
+// derivedEndings turn a word into another form of it: "pray" and "prayer",
+// "cheat" and "cheated". "-er" can shift the meaning ("hook", "hooker"),
+// a risk taken so that "prayers" finds "Pray".
+var derivedEndings = []string{"ed", "er"}
+
+// derived reports whether long is short plus one of the endings, and short
+// is long enough to mean something on its own.
+func derived(long, short string) bool {
+	if len(short) < 4 || !strings.HasPrefix(long, short) {
+		return false
+	}
+	rest := long[len(short):]
+	for _, e := range derivedEndings {
+		if rest == e || strings.HasSuffix(short, "e") && rest == e[1:] {
+			return true
+		}
+	}
+	return false
 }
 
 func longest(words []string) int {

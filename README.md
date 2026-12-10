@@ -14,7 +14,8 @@ the host.
   turns, three strikes, steals, double and triple rounds, a 300-point target
   and sudden death.
 - Type what a player says and the game judges it: it ignores case,
-  punctuation, accents, plurals and small spelling mistakes in longer words,
+  punctuation, accents, plurals (even "knives" for "knife"), other forms of a
+  word ("prayers" for "pray"), and small spelling mistakes in longer words,
   accepts other wordings from the answer metadata and each alternative of an
   answer such as `Beer/Wine`, asks for a more specific answer when a guess is
   too broad or could mean several answers, and doesn't strike an answer

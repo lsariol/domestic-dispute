@@ -34,6 +34,7 @@ func TestCatalogue(t *testing.T) {
 	}
 	modes := checkSource(t, dir, bank)
 	checkJudging(t, bank)
+	checkCrossBoard(t, bank)
 	checkDraws(t, bank, modes)
 }
 
@@ -261,4 +262,32 @@ func checkDraws(t *testing.T, bank *questions.Bank, modes map[questions.Mode]map
 	if bad > 0 {
 		t.Fail()
 	}
+}
+
+// checkCrossBoard judges each board's answers and aliases against other
+// boards. Most should be wrong there, so the accepted count tracks how
+// loose the matcher is; some are fair, when two boards share an idea.
+func checkCrossBoard(t *testing.T, bank *questions.Bank) {
+	j := New(bank)
+	all := bank.All()
+	judged, accepted, clarify := 0, 0, 0
+	for qi, q := range all {
+		none := make([]bool, len(q.Answers))
+		for k := 1; k <= 15; k++ {
+			other := all[(qi+k*23)%len(all)]
+			meta := bank.Aliases(other.ID)
+			for _, a := range other.Answers {
+				for _, w := range append([]string{a.Text}, meta.Accepted(a.ID)...) {
+					judged++
+					switch j.Judge(q, w, none).Outcome {
+					case Correct:
+						accepted++
+					case Clarify:
+						clarify++
+					}
+				}
+			}
+		}
+	}
+	t.Logf("cross-board: %d guesses from other boards, %d accepted, %d asked to clarify", judged, accepted, clarify)
 }

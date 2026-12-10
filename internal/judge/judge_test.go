@@ -26,7 +26,7 @@ func TestNormalize(t *testing.T) {
 		"Café":             "cafe",
 		"Seven":            "7",
 		"sleeping":         "sleep",
-		"Brushing teeth":   "brush teeth",
+		"Brushing teeth":   "brush tooth",
 		"Running":          "run",
 		"Glasses":          "glass",
 		"Puppies":          "puppy",
@@ -350,6 +350,34 @@ func TestSameThroughAliases(t *testing.T) {
 	for _, c := range cases {
 		if got := j.Same(q, c.a, c.b); got != c.want {
 			t.Errorf("Same(%q, %q) = %v, want %v", c.a, c.b, got, c.want)
+		}
+	}
+}
+
+func TestJudgeWordForms(t *testing.T) {
+	q := board("q12", "Knife", "Broccoli", "Pray", "Cheat", "Diner", "Wives")
+	j := New(nil)
+	cases := []struct {
+		guess string
+		want  Outcome
+		ans   int
+	}{
+		{"knives", Correct, 0},         // an irregular plural
+		{"a big knife", Correct, 0},    //
+		{"brocolli", Correct, 1},       // a doubled letter moved
+		{"broccolli", Correct, 1},      //
+		{"say my prayers", Correct, 2}, // another form of the word
+		{"praying", Correct, 2},        //
+		{"cheated", Correct, 3},        //
+		{"cheater", Correct, 3},        //
+		{"dinner", Incorrect, -1},      // short words keep their doubles apart
+		{"wife", Correct, 5},           // the singular finds the plural
+		{"prey", Incorrect, -1},        // four letters: no spelling tolerance
+	}
+	for _, c := range cases {
+		r := j.Judge(q, c.guess, nil)
+		if r.Outcome != c.want || r.Answer != c.ans {
+			t.Errorf("Judge(%q) = %v/%d, want %v/%d", c.guess, r.Outcome, r.Answer, c.want, c.ans)
 		}
 	}
 }
