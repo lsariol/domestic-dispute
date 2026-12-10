@@ -34,8 +34,9 @@ the host.
 - Refreshing a screen, losing the connection or restarting the server
   doesn't lose the game. Questions already played aren't repeated.
 - A Christmas theme for the holidays, with falling snow, fairy lights, a
-  waving Santa, answers wrapped as snowy presents and sleigh bells. It's set
-  with `FEUD_THEME`; the classic look is the default.
+  waving Santa, answers wrapped as snowy presents, crossed candy canes for
+  wrong answers and sleigh bells. It's set with `FEUD_THEME`; the classic look
+  is the default.
 
 ## Requirements
 

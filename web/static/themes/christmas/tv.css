@@ -107,13 +107,13 @@ html, body { background: #030a16; }
 .strike.on { color: #fff; border-color: #ff3045; background: repeating-linear-gradient(45deg, #e3263a 0 10px, #b5101f 10px 20px); text-shadow: 0 0 14px #ff0000; }
 .status { background: rgba(4, 12, 24, 0.55); }
 
-/* Strikes made of candy canes */
+/* The big wrong-answer strikes are crossed candy canes; the small strike
+   boxes in the top bar stay plain X's so they read at a glance. */
 .big-x span {
-  color: transparent;
-  background: repeating-linear-gradient(45deg, #ff2a3a 0 34px, #ffffff 34px 68px);
-  -webkit-background-clip: text; background-clip: text;
-  text-shadow: none;
-  filter: drop-shadow(0 0 30px #ff0010) drop-shadow(0 0 4px #fff);
+  width: 360px; height: 360px;
+  color: transparent; text-shadow: none;
+  background: url("candy-x.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0 30px #ff0010) drop-shadow(0 10px 8px rgba(0, 0, 0, 0.5));
 }
 
 /* The welcome screen */

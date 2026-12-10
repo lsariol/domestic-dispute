@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <path id="cane" d="M44 186 L138 58 A25 25 0 0 1 182 78 L176 92"/>
+  </defs>
+  <g fill="none">
+    <g transform="matrix(-1 0 0 1 200 0)">
+      <use href="#cane" stroke="#6e0010" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#cane" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#cane" stroke="#e3162b" stroke-width="26" stroke-dasharray="13 13" stroke-linejoin="round"/>
+      <use href="#cane" stroke="#ffffff" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round" transform="translate(-5 -4)"/>
+    </g>
+    <use href="#cane" stroke="#6e0010" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#cane" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#cane" stroke="#e3162b" stroke-width="26" stroke-dasharray="13 13" stroke-linejoin="round"/>
+    <use href="#cane" stroke="#ffffff" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round" transform="translate(-5 -4)"/>
+  </g>
+</svg>
