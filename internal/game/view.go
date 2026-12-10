@@ -3,7 +3,7 @@ package game
 import (
 	"time"
 
-	"github.com/lsariol/feud/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/questions"
 )
 
 // Role is who is looking: the TV or the controller phone.

@@ -17,11 +17,11 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/lsariol/feud/internal/game"
-	"github.com/lsariol/feud/internal/judge"
-	"github.com/lsariol/feud/internal/questions"
-	"github.com/lsariol/feud/internal/store"
-	"github.com/lsariol/feud/web"
+	"github.com/lsariol/domestic-dispute/internal/game"
+	"github.com/lsariol/domestic-dispute/internal/judge"
+	"github.com/lsariol/domestic-dispute/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/store"
+	"github.com/lsariol/domestic-dispute/web"
 )
 
 // How long sessions are kept.
@@ -90,7 +90,7 @@ func themedPages(assets fs.FS, theme string) (map[string][]byte, error) {
 		theme = "classic"
 	}
 	if !slices.Contains(Themes, theme) {
-		return nil, fmt.Errorf("web: unknown theme %q; set FEUD_THEME to one of %s", theme, strings.Join(Themes, ", "))
+		return nil, fmt.Errorf("web: unknown theme %q; set DOMESTIC_DISPUTE_THEME to one of %s", theme, strings.Join(Themes, ", "))
 	}
 	pages := map[string][]byte{}
 	for _, name := range []string{"tv", "remote"} {

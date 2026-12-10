@@ -35,8 +35,8 @@ the host.
   doesn't lose the game. Questions already played aren't repeated.
 - A Christmas theme for the holidays, with falling snow, fairy lights, a
   waving Santa, answers wrapped as snowy presents, crossed candy canes for
-  wrong answers and sleigh bells. It's set with `FEUD_THEME`; the classic look
-  is the default.
+  wrong answers and sleigh bells. It's set with `DOMESTIC_DISPUTE_THEME`; the
+  classic look is the default.
 
 ## Requirements
 
@@ -48,7 +48,7 @@ the host.
 ## Getting started
 
 ```bash
-APP_ENV=dev FEUD_QUESTIONS=demo go run ./cmd/feud serve
+APP_ENV=dev DOMESTIC_DISPUTE_QUESTIONS=demo go run ./cmd/domestic-dispute serve
 ```
 
 Open <http://localhost:3200> on the computer acting as the TV and scan the QR
@@ -56,19 +56,16 @@ code with a phone on the same network. The QR code uses the address the TV
 opened, so open the TV page by the computer's network address (for example
 `http://192.168.1.20:3200`) rather than `localhost` when pairing a real phone.
 
-The server program and its settings keep the short name `feud`: the
-command is `feud`, and every setting starts with `FEUD_`.
-
 Press **F** on the TV for full screen and click once to turn on sound. Press
 **P** to show a new pairing code if the controller phone is lost.
 
-`go run ./cmd/feud help` lists the other commands. `feud check` loads the
-question files and prints counts, never their content, and exits with 1 if
-they aren't ready. To check a real questions folder against the judge, again
-printing counts and IDs only:
+`go run ./cmd/domestic-dispute help` lists the other commands.
+`domestic-dispute check` loads the question files and prints counts, never
+their content, and exits with 1 if they aren't ready. To check a real
+questions folder against the judge, again printing counts and IDs only:
 
 ```bash
-FEUD_QUESTIONS=/path/to/questions go test -run TestCatalogue -v ./internal/judge
+DOMESTIC_DISPUTE_QUESTIONS=/path/to/questions go test -run TestCatalogue -v ./internal/judge
 ```
 
 ## Configuration
@@ -78,12 +75,12 @@ Everything is read from the environment.
 | Variable | Default | Meaning |
 |---|---|---|
 | `APP_ENV` | | `prod`, or `dev` for readable logs and a `.dev` data folder |
-| `FEUD_ADDR` | `:3200` | Address to listen on |
-| `FEUD_DATA_DIR` | `/data`, or `.dev` when `APP_ENV=dev` | Folder for the SQLite database |
-| `FEUD_QUESTIONS` | `<data folder>/questions` | Folder with the question files, or `demo` for the built-in made-up questions |
-| `FEUD_CLIENT_IP_HEADER` | | Header holding the client's address behind a proxy, for rate limits |
-| `FEUD_VERSION` | `dev` | Version it reports |
-| `FEUD_THEME` | `classic` | How the TV and controller look: `classic`, or `christmas` for snow, Santa and sleigh bells |
+| `DOMESTIC_DISPUTE_ADDR` | `:3200` | Address to listen on |
+| `DOMESTIC_DISPUTE_DATA_DIR` | `/data`, or `.dev` when `APP_ENV=dev` | Folder for the SQLite database |
+| `DOMESTIC_DISPUTE_QUESTIONS` | `<data folder>/questions` | Folder with the question files, or `demo` for the built-in made-up questions |
+| `DOMESTIC_DISPUTE_CLIENT_IP_HEADER` | | Header holding the client's address behind a proxy, for rate limits |
+| `DOMESTIC_DISPUTE_VERSION` | `dev` | Version it reports |
+| `DOMESTIC_DISPUTE_THEME` | `classic` | How the TV and controller look: `classic`, or `christmas` for snow, Santa and sleigh bells |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 
 ### Questions

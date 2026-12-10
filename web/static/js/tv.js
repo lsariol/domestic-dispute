@@ -4,7 +4,7 @@ import { h, replace, sleep, teamClass } from "./dom.js";
 import { sfx, unlock, ready } from "./sound.js";
 
 const stage = document.getElementById("stage");
-const STORE = "feud.tv";
+const STORE = "domestic-dispute.tv";
 
 const app = {
   conn: null,
@@ -91,7 +91,7 @@ async function drain() {
     show(msg, prev);
     if (fresh) {
       effects(ev, msg.state, prev);
-      window.dispatchEvent(new CustomEvent("feud:event", { detail: { event: ev, state: msg.state, prev } }));
+      window.dispatchEvent(new CustomEvent("domestic-dispute:event", { detail: { event: ev, state: msg.state, prev } }));
     }
   }
   app.busy = false;
@@ -123,7 +123,7 @@ function show(msg, prev) {
   if (app.screen.update) app.screen.update(s, prev);
   overlays(s);
   // Themes decorate the screen that's showing.
-  window.dispatchEvent(new CustomEvent("feud:screen", { detail: { state: s, screen: app.screen.el } }));
+  window.dispatchEvent(new CustomEvent("domestic-dispute:screen", { detail: { state: s, screen: app.screen.el } }));
 }
 
 function overlays(s) {

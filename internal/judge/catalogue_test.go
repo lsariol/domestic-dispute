@@ -8,14 +8,14 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/lsariol/feud/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/questions"
 )
 
-// TestCatalogue checks the judge against the FEUD_QUESTIONS folder, reporting IDs and counts only.
+// TestCatalogue checks the judge against the DOMESTIC_DISPUTE_QUESTIONS folder, reporting IDs and counts only.
 func TestCatalogue(t *testing.T) {
-	dir := os.Getenv("FEUD_QUESTIONS")
+	dir := os.Getenv("DOMESTIC_DISPUTE_QUESTIONS")
 	if dir == "" || dir == "demo" {
-		t.Skip("set FEUD_QUESTIONS to a questions folder to check it")
+		t.Skip("set DOMESTIC_DISPUTE_QUESTIONS to a questions folder to check it")
 	}
 	bank, rep, err := questions.Load(dir)
 	if err != nil {
@@ -28,7 +28,7 @@ func TestCatalogue(t *testing.T) {
 		rep.Catalogue, rep.Included, rep.Answers, rep.ByMode[questions.MainGame], rep.ByMode[questions.FastMoney], rep.ByMode[questions.SuddenDeath])
 	t.Logf("metadata: %d questions, %d answers, %d aliases, %d clarifications, %d answers without a record",
 		rep.AliasQuestion, rep.AliasAnswers, rep.AliasWordings, rep.AliasClarify, rep.NoMetadata)
-	if want := os.Getenv("FEUD_EXPECT"); want == "production" {
+	if want := os.Getenv("DOMESTIC_DISPUTE_EXPECT"); want == "production" {
 		checkCounts(t, rep)
 	}
 	modes := checkSource(t, dir, bank)

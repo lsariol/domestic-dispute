@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/lsariol/feud/internal/judge"
-	"github.com/lsariol/feud/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/judge"
+	"github.com/lsariol/domestic-dispute/internal/questions"
 )
 
 // bankDeck draws from a real catalogue, as the server does.
@@ -23,11 +23,11 @@ func (d bankDeck) PickFastMoney(n int, exclude map[string]bool) ([]*questions.Qu
 	return d.bank.PickFastMoney(n, exclude, nil, d.rng)
 }
 
-// TestProductionGames plays a night of games on FEUD_QUESTIONS, checking every view for leaks by ID.
+// TestProductionGames plays a night of games on DOMESTIC_DISPUTE_QUESTIONS, checking every view for leaks by ID.
 func TestProductionGames(t *testing.T) {
-	dir := os.Getenv("FEUD_QUESTIONS")
+	dir := os.Getenv("DOMESTIC_DISPUTE_QUESTIONS")
 	if dir == "" || dir == "demo" {
-		t.Skip("set FEUD_QUESTIONS to a questions folder to play it")
+		t.Skip("set DOMESTIC_DISPUTE_QUESTIONS to a questions folder to play it")
 	}
 	bank, _, err := questions.Load(dir)
 	if err != nil {

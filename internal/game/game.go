@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lsariol/feud/internal/judge"
-	"github.com/lsariol/feud/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/judge"
+	"github.com/lsariol/domestic-dispute/internal/questions"
 )
 
 // Rules of the main game.

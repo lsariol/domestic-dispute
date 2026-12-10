@@ -1,4 +1,4 @@
-// Command feud runs the Domestic Dispute game server or one operator command.
+// Command domestic-dispute runs the Domestic Dispute game server or one operator command.
 package main
 
 import (
@@ -17,9 +17,9 @@ import (
 
 	"github.com/lsariol/blackboxlog"
 
-	"github.com/lsariol/feud/internal/questions"
-	"github.com/lsariol/feud/internal/server"
-	"github.com/lsariol/feud/internal/store"
+	"github.com/lsariol/domestic-dispute/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/server"
+	"github.com/lsariol/domestic-dispute/internal/store"
 )
 
 // command is one entry of the command table; help comes from it.
@@ -32,11 +32,11 @@ var commands []command
 
 func init() {
 	commands = []command{
-		{"serve", "Run the game server (what the compose file starts)", "feud serve", "feud serve", runServe},
-		{"check", "Check the question files and print counts, never their content", "feud check", "docker exec feud /feud check", runCheck},
-		{"health", "Exit 0 if the server answers its health check", "feud health", "docker exec feud /feud health", runHealth},
-		{"version", "Print the version", "feud version", "feud version", runVersion},
-		{"help", "Show commands, or one command's usage", "feud help [command]", "feud help check", runHelp},
+		{"serve", "Run the game server (what the compose file starts)", "domestic-dispute serve", "domestic-dispute serve", runServe},
+		{"check", "Check the question files and print counts, never their content", "domestic-dispute check", "docker exec domestic-dispute /domestic-dispute check", runCheck},
+		{"health", "Exit 0 if the server answers its health check", "domestic-dispute health", "docker exec domestic-dispute /domestic-dispute health", runHealth},
+		{"version", "Print the version", "domestic-dispute version", "domestic-dispute version", runVersion},
+		{"help", "Show commands, or one command's usage", "domestic-dispute help [command]", "domestic-dispute help check", runHelp},
 	}
 }
 
@@ -50,7 +50,7 @@ func main() {
 			os.Exit(c.run(args[1:]))
 		}
 	}
-	fmt.Fprintf(os.Stderr, "! Unknown command %q. Run \"feud help\" to list the commands.\n", args[0])
+	fmt.Fprintf(os.Stderr, "! Unknown command %q. Run \"domestic-dispute help\" to list the commands.\n", args[0])
 	os.Exit(1)
 }
 
@@ -62,10 +62,10 @@ func runHelp(args []string) int {
 				return 0
 			}
 		}
-		fmt.Fprintf(os.Stderr, "! Unknown command %q.\nUsage: feud help [command]\n", args[0])
+		fmt.Fprintf(os.Stderr, "! Unknown command %q.\nUsage: domestic-dispute help [command]\n", args[0])
 		return 1
 	}
-	fmt.Print("Usage: feud <command>\n\nCommands:\n")
+	fmt.Print("Usage: domestic-dispute <command>\n\nCommands:\n")
 	for _, c := range commands {
 		fmt.Printf("  %-9s %s\n", c.name, c.summary)
 	}
@@ -79,7 +79,7 @@ func runVersion(args []string) int {
 
 func noArgs(name string, args []string) bool {
 	if len(args) > 0 {
-		fmt.Fprintf(os.Stderr, "! %s takes no arguments.\nUsage: feud %s\n", name, name)
+		fmt.Fprintf(os.Stderr, "! %s takes no arguments.\nUsage: domestic-dispute %s\n", name, name)
 		return false
 	}
 	return true
@@ -108,10 +108,10 @@ func runServe(args []string) int {
 
 	dir := dataDir()
 	if err := os.MkdirAll(dir, 0o750); err != nil {
-		log.Error("data folder unusable", "component", "store", "err", fmt.Errorf("store: %w; check FEUD_DATA_DIR is writable", err))
+		log.Error("data folder unusable", "component", "store", "err", fmt.Errorf("store: %w; check DOMESTIC_DISPUTE_DATA_DIR is writable", err))
 		return 1
 	}
-	db, err := store.Open(ctx, filepath.Join(dir, "feud.db"))
+	db, err := store.Open(ctx, filepath.Join(dir, "domestic-dispute.db"))
 	if err != nil {
 		log.Error("database not opened", "component", "store", "err", err)
 		return 1
@@ -122,7 +122,7 @@ func runServe(args []string) int {
 		}
 	}()
 
-	srv, err := server.New(ctx, server.Options{Log: log, Store: db, Bank: bank, Version: version(), ClientIP: os.Getenv("FEUD_CLIENT_IP_HEADER"), Theme: os.Getenv("FEUD_THEME")})
+	srv, err := server.New(ctx, server.Options{Log: log, Store: db, Bank: bank, Version: version(), ClientIP: os.Getenv("DOMESTIC_DISPUTE_CLIENT_IP_HEADER"), Theme: os.Getenv("DOMESTIC_DISPUTE_THEME")})
 	if err != nil {
 		log.Error("server not started", "component", "http", "err", err)
 		return 1
@@ -131,7 +131,7 @@ func runServe(args []string) int {
 	hs := &http.Server{Addr: addr(), Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	errc := make(chan error, 1)
 	go func() { errc <- hs.ListenAndServe() }()
-	log.Info("server started", "component", "http", "addr", hs.Addr, "theme", cmp.Or(os.Getenv("FEUD_THEME"), "classic"))
+	log.Info("server started", "component", "http", "addr", hs.Addr, "theme", cmp.Or(os.Getenv("DOMESTIC_DISPUTE_THEME"), "classic"))
 
 	select {
 	case err := <-errc:
@@ -194,7 +194,7 @@ func runCheck(args []string) int {
 		problems++
 	}
 	if problems > 0 {
-		fmt.Fprintln(os.Stderr, "✗ The question files aren't ready: fix the problems above and run feud check again.")
+		fmt.Fprintln(os.Stderr, "✗ The question files aren't ready: fix the problems above and run domestic-dispute check again.")
 		return 1
 	}
 	fmt.Fprintln(os.Stderr, "✓ The question files are ready.")
@@ -217,28 +217,28 @@ func runHealth(args []string) int {
 	return 0
 }
 
-// loadQuestions reads FEUD_QUESTIONS, or the built-in demo set when it's "demo".
+// loadQuestions reads DOMESTIC_DISPUTE_QUESTIONS, or the built-in demo set when it's "demo".
 func loadQuestions() (*questions.Bank, questions.Report, error) {
 	dir := questionsDir()
 	if dir == "demo" {
 		return questions.Demo()
 	}
 	if _, err := os.Stat(dir); errors.Is(err, os.ErrNotExist) {
-		return nil, questions.Report{}, fmt.Errorf("questions: folder %s doesn't exist; set FEUD_QUESTIONS, or FEUD_QUESTIONS=demo for made-up questions", dir)
+		return nil, questions.Report{}, fmt.Errorf("questions: folder %s doesn't exist; set DOMESTIC_DISPUTE_QUESTIONS, or DOMESTIC_DISPUTE_QUESTIONS=demo for made-up questions", dir)
 	}
 	return questions.Load(dir)
 }
 
 func questionsDir() string {
-	if d := os.Getenv("FEUD_QUESTIONS"); d != "" {
+	if d := os.Getenv("DOMESTIC_DISPUTE_QUESTIONS"); d != "" {
 		return d
 	}
 	return filepath.Join(dataDir(), "questions")
 }
 
-// dataDir holds the database: FEUD_DATA_DIR, else .dev in development and /data in production.
+// dataDir holds the database: DOMESTIC_DISPUTE_DATA_DIR, else .dev in development and /data in production.
 func dataDir() string {
-	if d := os.Getenv("FEUD_DATA_DIR"); d != "" {
+	if d := os.Getenv("DOMESTIC_DISPUTE_DATA_DIR"); d != "" {
 		return d
 	}
 	if os.Getenv("APP_ENV") == "dev" {
@@ -247,17 +247,17 @@ func dataDir() string {
 	return "/data"
 }
 
-// addr is the listen address, FEUD_ADDR or :3200.
+// addr is the listen address, DOMESTIC_DISPUTE_ADDR or :3200.
 func addr() string {
-	if a := os.Getenv("FEUD_ADDR"); a != "" {
+	if a := os.Getenv("DOMESTIC_DISPUTE_ADDR"); a != "" {
 		return a
 	}
 	return ":3200"
 }
 
-// version is the deployed release, from FEUD_VERSION.
+// version is the deployed release, from DOMESTIC_DISPUTE_VERSION.
 func version() string {
-	if v := os.Getenv("FEUD_VERSION"); v != "" {
+	if v := os.Getenv("DOMESTIC_DISPUTE_VERSION"); v != "" {
 		return v
 	}
 	return "dev"

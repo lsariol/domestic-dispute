@@ -3,7 +3,7 @@ package judge
 import (
 	"testing"
 
-	"github.com/lsariol/feud/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/questions"
 )
 
 type fakeAliases map[string]*questions.QuestionAliases

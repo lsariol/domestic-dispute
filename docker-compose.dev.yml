@@ -1,10 +1,10 @@
 # Local overrides for docker-compose.yml with the made-up questions; the README shows how to run it.
 services:
-  feud:
+  domestic-dispute:
     ports:
       - "127.0.0.1:3201:3200"
     environment:
       - APP_ENV=dev
-      - FEUD_QUESTIONS=demo
+      - DOMESTIC_DISPUTE_QUESTIONS=demo
     volumes:
       - ./.dev/data:/data

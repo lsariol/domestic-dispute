@@ -249,7 +249,7 @@ function decorate(state, screen) {
   }
 }
 
-window.addEventListener("feud:screen", (e) => decorate(e.detail.state, e.detail.screen));
+window.addEventListener("domestic-dispute:screen", (e) => decorate(e.detail.state, e.detail.screen));
 
 // --- sounds ---
 
@@ -284,7 +284,7 @@ function carol(start = 0, notes = CHORUS) {
   return t - start;
 }
 
-window.addEventListener("feud:event", (e) => {
+window.addEventListener("domestic-dispute:event", (e) => {
   const { event: ev, state: s, prev } = e.detail;
   const phaseChanged = !prev || prev.phase !== s.phase;
   switch (ev.kind) {

@@ -4,7 +4,7 @@ import { h, replace, teamClass } from "./dom.js";
 
 const main = document.getElementById("main");
 const sheet = document.getElementById("sheet");
-const STORE = "feud.ctl";
+const STORE = "domestic-dispute.ctl";
 const BRAND = "Domestic Dispute";
 const JUDGE_DELAY = 1800; // matches the TV's suspense before a ruling shows
 

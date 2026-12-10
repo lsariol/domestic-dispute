@@ -4,7 +4,7 @@ WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o feud ./cmd/feud
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o domestic-dispute ./cmd/domestic-dispute
 
 # Built before every deploy: a failure stops the deploy.
 FROM builder AS test
@@ -15,7 +15,7 @@ RUN CGO_ENABLED=1 go test -race -count=1 ./...
 
 # Pinned on purpose; bumped with a release.
 FROM alpine:3.24
-COPY --from=builder /app/feud /feud
+COPY --from=builder /app/domestic-dispute /domestic-dispute
 USER 10001:10001
 EXPOSE 3200
-CMD ["/feud", "serve"]
+CMD ["/domestic-dispute", "serve"]

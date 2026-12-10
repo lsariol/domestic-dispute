@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/lsariol/feud/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/questions"
 )
 
 // Outcome is what a guess turned out to be.

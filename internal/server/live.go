@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lsariol/feud/internal/game"
-	"github.com/lsariol/feud/internal/questions"
-	"github.com/lsariol/feud/internal/store"
+	"github.com/lsariol/domestic-dispute/internal/game"
+	"github.com/lsariol/domestic-dispute/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/store"
 )
 
 // live is a session in memory with the screens connected to it.

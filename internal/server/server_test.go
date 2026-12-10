@@ -16,10 +16,10 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/lsariol/feud/internal/game"
-	"github.com/lsariol/feud/internal/questions"
-	"github.com/lsariol/feud/internal/store"
-	"github.com/lsariol/feud/web"
+	"github.com/lsariol/domestic-dispute/internal/game"
+	"github.com/lsariol/domestic-dispute/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/store"
+	"github.com/lsariol/domestic-dispute/web"
 )
 
 type rig struct {
@@ -35,7 +35,7 @@ func newRig(t *testing.T, db *store.Store) *rig {
 	ctx := context.Background()
 	if db == nil {
 		var err error
-		db, err = store.Open(ctx, filepath.Join(t.TempDir(), "feud.db"))
+		db, err = store.Open(ctx, filepath.Join(t.TempDir(), "domestic-dispute.db"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -381,7 +381,7 @@ func TestBranding(t *testing.T) {
 			t.Errorf("%s: %d, missing %q", path, resp.StatusCode, want)
 		}
 	}
-	// The old name survives only in technical identifiers such as "feud:event".
+	// The old name is gone everywhere, technical identifiers included.
 	err := fs.WalkDir(web.Files, "static", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
@@ -390,10 +390,14 @@ func TestBranding(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		for _, old := range []string{"Feud", "FEUD", "Family", "After Dark", "survey says", "Survey says"} {
-			if strings.Contains(string(data), old) {
+		lower := strings.ToLower(string(data))
+		for _, old := range []string{"feud", "after dark", "survey says"} {
+			if strings.Contains(lower, old) {
 				t.Errorf("%s still says %q", path, old)
 			}
+		}
+		if strings.Contains(string(data), "Family") {
+			t.Errorf("%s still says %q", path, "Family")
 		}
 		return nil
 	})

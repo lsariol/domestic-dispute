@@ -14,5 +14,5 @@ The first version of Domestic Dispute: a complete game night on a TV and one pho
 - Round summaries, a winner celebration and a highlights screen with player awards and the evening's standings.
 - A game menu to pause, undo, correct rulings, change who is answering, adjust scores, skip questions and hand the controller to another phone.
 - Games survive refreshed screens, lost connections and server restarts, and questions aren't repeated.
-- `feud check` validates the three question files and prints counts without showing any question or answer.
-- A Christmas theme, chosen with `FEUD_THEME=christmas`: falling snow, fairy lights, a waving Santa and a tree on the welcome screen, answers wrapped as snowy presents, crossed candy canes for wrong answers and sleigh bells.
+- `domestic-dispute check` validates the three question files and prints counts without showing any question or answer.
+- A Christmas theme, chosen with `DOMESTIC_DISPUTE_THEME=christmas`: falling snow, fairy lights, a waving Santa and a tree on the welcome screen, answers wrapped as snowy presents, crossed candy canes for wrong answers and sleigh bells.

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lsariol/feud/internal/judge"
-	"github.com/lsariol/feud/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/judge"
+	"github.com/lsariol/domestic-dispute/internal/questions"
 )
 
 // Phase is the screen the game is on.

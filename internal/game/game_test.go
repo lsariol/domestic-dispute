@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lsariol/feud/internal/judge"
-	"github.com/lsariol/feud/internal/questions"
+	"github.com/lsariol/domestic-dispute/internal/judge"
+	"github.com/lsariol/domestic-dispute/internal/questions"
 )
 
 var words = []string{"alpha", "bravo", "charlie", "delta", "echo", "foxtrot"}

@@ -1,4 +1,4 @@
-module github.com/lsariol/feud
+module github.com/lsariol/domestic-dispute
 
 go 1.27.4
 

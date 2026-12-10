@@ -10,7 +10,7 @@ import (
 
 func open(t *testing.T) *Store {
 	t.Helper()
-	s, err := Open(context.Background(), filepath.Join(t.TempDir(), "feud.db"))
+	s, err := Open(context.Background(), filepath.Join(t.TempDir(), "domestic-dispute.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func TestQuestionUses(t *testing.T) {
 
 func TestReopenKeepsData(t *testing.T) {
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "feud.db")
+	path := filepath.Join(t.TempDir(), "domestic-dispute.db")
 	s, err := Open(ctx, path)
 	if err != nil {
 		t.Fatal(err)

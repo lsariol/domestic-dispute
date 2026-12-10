@@ -3,7 +3,7 @@ package game
 import (
 	"slices"
 
-	"github.com/lsariol/feud/internal/judge"
+	"github.com/lsariol/domestic-dispute/internal/judge"
 )
 
 // retryLastGuess takes back the last guess and rules on it again, by new wording or a forced ruling.
