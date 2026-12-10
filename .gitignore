@@ -1,0 +1,15 @@
+.dev/
+.env
+/feud
+/feud.exe
+*.test
+*.out
+coverage.*
+.vscode/
+.idea/
+
+# Survey files stay out of the repository: they'd give the answers away.
+/questions/
+/questions.json
+/question-metadata.json
+/answer-metadata.json

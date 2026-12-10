@@ -1,0 +1,7 @@
+.dev
+.env
+.git
+/questions
+/questions.json
+/question-metadata.json
+/answer-metadata.json

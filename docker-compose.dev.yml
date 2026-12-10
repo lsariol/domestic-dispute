@@ -1,0 +1,13 @@
+# Local run on Docker Desktop, on top of docker-compose.yml:
+#   docker network create spark   (once)
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Then open http://localhost:3201 (on this computer only).
+services:
+  feud:
+    ports:
+      - "127.0.0.1:3201:3200"
+    environment:
+      - APP_ENV=dev
+      - FEUD_QUESTIONS=demo
+    volumes:
+      - ./.dev/data:/data

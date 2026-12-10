@@ -1,0 +1,81 @@
+{
+ "schema_version": "1.0.0",
+ "groups": {
+  "SLEEP": [
+   "slept in",
+   "slept late",
+   "alarm didn't go off"
+  ]
+ },
+ "questions": [
+  {
+   "question_id": "q_2e0c6cc60a283863ccf6d92107cec1859066e9bbcb63d8a4959fc087846f9333",
+   "answers": [
+    {
+     "answer_id": "q_2e0c6cc60a283863ccf6d92107cec1859066e9bbcb63d8a4959fc087846f9333_a02",
+     "accept": [
+      "@SLEEP",
+      "snoozed"
+     ]
+    },
+    {
+     "answer_id": "q_2e0c6cc60a283863ccf6d92107cec1859066e9bbcb63d8a4959fc087846f9333_a01",
+     "accept": [
+      "rush hour",
+      "stuck in traffic"
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "q_451cf31d9b808900b366199c984ee2fbca9dcbbe020a7b4c02e85f194fe08d43",
+   "answers": [
+    {
+     "answer_id": "q_451cf31d9b808900b366199c984ee2fbca9dcbbe020a7b4c02e85f194fe08d43_a01",
+     "accept": [
+      "floss",
+      "dental hygiene"
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "q_13d206fafcec6e77c6a2250f812b7b0a4dbb51c99065f7691e801ddc19575427",
+   "clarify": [
+    {
+     "guess": "something sharp",
+     "answer_ids": [
+      "q_13d206fafcec6e77c6a2250f812b7b0a4dbb51c99065f7691e801ddc19575427_a02",
+      "q_13d206fafcec6e77c6a2250f812b7b0a4dbb51c99065f7691e801ddc19575427_a06"
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "q_830697687b0f98426f6528d7f3cebc3b1b104b5647eb27cdfcc76d852513ef22",
+   "clarify": [
+    {
+     "guess": "bug",
+     "answer_ids": [
+      "q_830697687b0f98426f6528d7f3cebc3b1b104b5647eb27cdfcc76d852513ef22_a01",
+      "q_830697687b0f98426f6528d7f3cebc3b1b104b5647eb27cdfcc76d852513ef22_a02",
+      "q_830697687b0f98426f6528d7f3cebc3b1b104b5647eb27cdfcc76d852513ef22_a05"
+     ]
+    },
+    {
+     "guess": "sick",
+     "answer_ids": [
+      "q_830697687b0f98426f6528d7f3cebc3b1b104b5647eb27cdfcc76d852513ef22_a01",
+      "q_830697687b0f98426f6528d7f3cebc3b1b104b5647eb27cdfcc76d852513ef22_a02"
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "q_9c1710d7d60171f87d3a39a80d7c29b6806b1bd33e896a859d2edb12a7e3b5a8",
+   "reject": [
+    "bun"
+   ]
+  }
+ ]
+}

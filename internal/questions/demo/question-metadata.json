@@ -1,0 +1,214 @@
+[
+ {
+  "question_id": "q_e15c2ba46d1a91befd80401585aebb2b994a48d4a8121e413978c4e66460dab0",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "main_game"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_2e0c6cc60a283863ccf6d92107cec1859066e9bbcb63d8a4959fc087846f9333",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "main_game"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_f674ae57cd63bfb4fc37885dac86ea479815347b592bdea60b0aafef07936b33",
+  "include": true,
+  "primary_category": "Animals",
+  "game_modes": [
+   "main_game",
+   "fast_money"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_451cf31d9b808900b366199c984ee2fbca9dcbbe020a7b4c02e85f194fe08d43",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "main_game"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_76a9ec5fa0c32b7eba0738105f623de08898390a2d501dd25e1ef2f338eaee65",
+  "include": true,
+  "primary_category": "Food",
+  "game_modes": [
+   "main_game",
+   "fast_money",
+   "sudden_death"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_13d206fafcec6e77c6a2250f812b7b0a4dbb51c99065f7691e801ddc19575427",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "main_game"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_8d0a20f66d5d117521143fe2eba57d4b32204ed22b84740ab67fe1adf0235964",
+  "include": true,
+  "primary_category": "Sports",
+  "game_modes": [
+   "main_game",
+   "fast_money"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_86dc5819c66d170a9bfc1627bcde404e257c6e24b38665fb7cca5890d4b2998b",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "main_game",
+   "fast_money",
+   "sudden_death"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_a4051b8875c343f242790d229bd656986241aaa02bcfaad6471069ddc40ddb23",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "main_game"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_f4d150939f0deeb54bea1ac8bc1386cadfdbaebc2b8b8be328ee460a659417a5",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "main_game",
+   "fast_money",
+   "sudden_death"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_1e291b74c8091bdc8c0d6a292da43daab0c167035915d6b621fa98ae50411a17",
+  "include": true,
+  "primary_category": "Work",
+  "game_modes": [
+   "main_game"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_87739a69c485d552dc8fa9d160f8e3ebbed18df25e86203bfd68685dcfb047f5",
+  "include": true,
+  "primary_category": "Food",
+  "game_modes": [
+   "main_game",
+   "fast_money"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_c90736eea9322561002054ae1c5e1b25b5dc45a6ad081864b2d993dd9bfa85c3",
+  "include": true,
+  "primary_category": "Sports",
+  "game_modes": [
+   "main_game"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_830697687b0f98426f6528d7f3cebc3b1b104b5647eb27cdfcc76d852513ef22",
+  "include": true,
+  "primary_category": "Work",
+  "game_modes": [
+   "main_game"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_de3d2525d526759563b85ac9c87b864e2ba9dd8ba518bc6083929a4b251b622e",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "main_game",
+   "fast_money"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_22be2b5a77f7c0717f7f4199a3242386e6c5257756a6f3f9a829a309eb279033",
+  "include": true,
+  "primary_category": "Animals",
+  "game_modes": [
+   "main_game",
+   "fast_money",
+   "sudden_death"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_9c1710d7d60171f87d3a39a80d7c29b6806b1bd33e896a859d2edb12a7e3b5a8",
+  "include": true,
+  "primary_category": "Food",
+  "game_modes": [
+   "main_game",
+   "fast_money"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_0b3c849cd534290904eb338c971c6070ab2b219c1adc6845ab5586d6ab932900",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "fast_money",
+   "sudden_death"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_ed0e95997c15c1e36c9ae3bd43e7ae1aa4761d7606a9c3d1c1c26d828dc1c5cb",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "fast_money"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_3b75aa54f45bdae8602e9e9926b4b9633faae3bac5e612d6369d0bece2df4791",
+  "include": true,
+  "primary_category": "Food",
+  "game_modes": [
+   "main_game",
+   "fast_money"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_5d1adc0c31ccce229856cbb539f3ab1c27b59d52282ac716071ed6bea463cc67",
+  "include": true,
+  "primary_category": "Everyday life",
+  "game_modes": [
+   "fast_money",
+   "sudden_death"
+  ],
+  "exclusion_reason": ""
+ },
+ {
+  "question_id": "q_51e2a0f86f307cb339e08db7082b4261a8ad49826d97d11345617ccb32abe9d1",
+  "include": false,
+  "primary_category": "Excluded",
+  "game_modes": [],
+  "exclusion_reason": "demo"
+ }
+]
