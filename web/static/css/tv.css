@@ -163,9 +163,10 @@ h1, h2, h3, p { margin: 0; }
 .fm-cell { height: 80px; display: flex; border-radius: 12px; background: linear-gradient(180deg, var(--slot), var(--slot-2)); overflow: hidden; }
 .fm-cell .fm-ans { flex: 1; font-size: 40px; font-weight: 800; text-transform: uppercase; display: flex; align-items: center; padding-left: 24px; white-space: nowrap; overflow: hidden; }
 .fm-cell .fm-pts { width: 130px; display: grid; place-items: center; font-size: 50px; font-weight: 900; background: #0a1f66; }
-.fm-cell.shown { background: linear-gradient(180deg, #2f6bff, #1c45c4); }
+.fm-cell.shown .fm-ans { background: linear-gradient(180deg, #2f6bff, #1c45c4); }
+.fm-cell.scored .fm-pts { background: linear-gradient(180deg, #2f6bff, #1c45c4); }
 .fm-cell.zero .fm-pts { color: #ff6b6b; }
-.fm-cell.flip { animation: flipIn 0.6s ease-out; }
+.fm-cell .flip { animation: flipIn 0.6s ease-out both; }
 .fm-total { display: flex; align-items: baseline; gap: 24px; }
 .fm-total b { font-size: 96px; line-height: 1; font-weight: 900; color: var(--gold); }
 .fm-total .small { font-size: 50px; }

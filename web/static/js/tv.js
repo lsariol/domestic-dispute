@@ -547,16 +547,28 @@ function fmReveal(s) {
     el,
     update(s) {
       const fm = s.fm;
+      // A reloaded screen shows what's revealed without flipping; answers that
+      // arrive live flip in one after another, after the last points land.
+      const animate = !first || fm.step === 0;
       for (let t = 0; t < 2; t++) {
+        let n = 0;
         (fm.rows[t] || []).forEach((row, i) => {
           const cell = refs.cells[t][i];
-          const was = cell.classList.contains("shown");
-          if (row.shown) {
-            cell.querySelector(".fm-ans").textContent = row.text || "—";
-            cell.querySelector(".fm-pts").textContent = row.duplicate ? "dup" : String(row.points);
+          const ans = cell.querySelector(".fm-ans");
+          const pts = cell.querySelector(".fm-pts");
+          if (row.shown && !cell.classList.contains("shown")) {
+            ans.textContent = row.text || "—";
             cell.classList.add("shown");
-            if (!was && !first) cell.classList.add("flip");
+            if (animate) {
+              ans.style.animationDelay = `${(t === 1 ? 1200 : 300) + n++ * 250}ms`;
+              ans.classList.add("flip");
+            }
+          }
+          if (row.scored && !cell.classList.contains("scored")) {
+            pts.textContent = row.duplicate ? "dup" : String(row.points);
+            cell.classList.add("scored");
             cell.classList.toggle("zero", row.points === 0);
+            if (!first) pts.classList.add("flip");
           }
         });
       }

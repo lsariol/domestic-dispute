@@ -111,10 +111,12 @@ type FMView struct {
 	Eligible    []PlayerView   `json:"eligible,omitempty"`
 }
 
-// FMRowView is one revealed Fast Money answer.
+// FMRowView is one Fast Money answer on the reveal board: a player's answers
+// all show when their column starts, then the points show one at a time.
 type FMRowView struct {
 	Shown     bool   `json:"shown"`
 	Text      string `json:"text,omitempty"`
+	Scored    bool   `json:"scored"`
 	Points    int    `json:"points"`
 	Duplicate bool   `json:"duplicate,omitempty"`
 }
@@ -283,8 +285,11 @@ func (s *Session) fmView(fm *FastMoney, now time.Time) *FMView {
 		for t := range 2 {
 			for i, e := range fm.Entries[t] {
 				row := FMRowView{}
+				if t*FMQuestions <= step {
+					row.Shown, row.Text = true, e.Text
+				}
 				if t*FMQuestions+i < step {
-					row = FMRowView{Shown: true, Text: e.Text, Points: e.Points, Duplicate: e.Duplicate}
+					row.Scored, row.Points, row.Duplicate = true, e.Points, e.Duplicate
 					v.Total += e.Points
 				}
 				v.Rows[t] = append(v.Rows[t], row)

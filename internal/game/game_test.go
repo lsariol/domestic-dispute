@@ -551,8 +551,20 @@ func TestFastMoney(t *testing.T) {
 	h.phase(PhaseFMReview)
 	h.do(Command{Name: "fmFinalize"})
 	h.phase(PhaseFMReveal)
-	for range 10 {
-		h.do(Command{Name: "fmReveal"})
+	// Each player's answers show when their column starts; points come one at a time.
+	for step := range 11 {
+		rows := h.s.View(RoleTV, h.now).FM.Rows
+		for p := range 2 {
+			for i, row := range rows[p] {
+				shown, scored := step >= p*5, step > p*5+i
+				if row.Shown != shown || !shown && row.Text != "" || row.Scored != scored || !scored && row.Points != 0 {
+					t.Fatalf("step %d player %d answer %d: %+v", step, p, i, row)
+				}
+			}
+		}
+		if step < 10 {
+			h.do(Command{Name: "fmReveal"})
+		}
 	}
 	v := h.s.View(RoleTV, h.now).FM
 	want := 40 + 25 + 0 + 40 + 40 + 25 + 15*4

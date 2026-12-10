@@ -214,11 +214,11 @@ const screens = {
   fm_reveal(s) {
     const fm = s.fm;
     return { el: h("div.stack",
-      h("p.lead", "Reveal the answers one by one on the TV."),
+      h("p.lead", "Each player's answers are on the TV. Reveal their points one by one."),
       h("div.big-number", `${fm.total} / ${fm.target}`),
       fm.final
         ? nextButton("Celebrate")
-        : h("div.stack", btn(fm.step < 5 ? `Reveal ${fm.contestants[0].name}'s answer ${fm.step + 1}` : `Reveal ${fm.contestants[1].name}'s answer ${fm.step - 4}`, () => cmd("fmReveal"), "primary big"),
+        : h("div.stack", btn(fm.step < 5 ? `Points for ${fm.contestants[0].name}'s answer ${fm.step + 1}` : `Points for ${fm.contestants[1].name}'s answer ${fm.step - 4}`, () => cmd("fmReveal"), "primary big"),
           btn("Reveal everything", () => cmd("fmRevealAll"), "ghost"))) };
   },
   finale: () => ({ el: h("div.stack", h("h2", "Champions!"), nextButton("Show the highlights")) }),
