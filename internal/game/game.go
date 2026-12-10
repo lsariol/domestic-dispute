@@ -672,17 +672,17 @@ func (s *Session) fmEdit(env Env, c Command) error {
 		return Error("Type the corrected answer.")
 	}
 	q := &fm.Questions[c.Index]
-	e.Text, e.Answer, e.Points, e.Duplicate = text, -1, 0, false
-	if fm.Turn == 1 && env.Judge.Same(q, fm.Entries[0][c.Index].Text, text) {
-		e.Duplicate = true
-	} else {
-		res := env.Judge.Judge(q, text, nil)
-		if res.Outcome == judge.Clarify && len(res.Candidates) > 0 {
-			res = judge.Result{Outcome: judge.Correct, Answer: res.Candidates[0]}
+	dup := fm.Turn == 1 && env.Judge.Same(q, fm.Entries[0][c.Index].Text, text)
+	res := judge.Result{Outcome: judge.Incorrect, Answer: -1}
+	if !dup {
+		res = env.Judge.Judge(q, text, nil)
+		if res.Outcome == judge.Clarify {
+			return Error("That correction is too broad. Type what the player meant more specifically.")
 		}
-		if res.Outcome == judge.Correct {
-			e.Answer, e.Points = res.Answer, q.Answers[res.Answer].Points
-		}
+	}
+	e.Text, e.Answer, e.Points, e.Duplicate = text, -1, 0, dup
+	if res.Outcome == judge.Correct {
+		e.Answer, e.Points = res.Answer, q.Answers[res.Answer].Points
 	}
 	s.emit(Event{Kind: "fm_edit", Team: fm.Turn})
 	return nil

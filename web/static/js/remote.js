@@ -357,7 +357,7 @@ function ruling(ev) {
     case "correct": return h("span.good", `✓ “${ev.text}” is on the board: #${ev.slot + 1}, ${ev.points} points`);
     case "incorrect": return h("span.bad", `✕ “${ev.text}” isn't on the board`);
     case "revealed": return h("span.warn", `“${ev.text}” is already on the board. Ask for another answer.`);
-    case "clarify": return h("span.warn", `“${ev.text}” could mean more than one answer. Ask them to be more specific.`);
+    case "clarify": return h("span.warn", `“${ev.text}” needs to be more specific. Ask them to try again.`);
   }
   return "";
 }

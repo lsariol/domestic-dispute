@@ -105,7 +105,7 @@ func runServe(args []string) int {
 	}
 	log.Info("questions loaded", "component", "questions", "playable", rep.Included,
 		"main_game", rep.ByMode[questions.MainGame], "fast_money", rep.ByMode[questions.FastMoney],
-		"sudden_death", rep.ByMode[questions.SuddenDeath], "answer_metadata", rep.AliasFile)
+		"sudden_death", rep.ByMode[questions.SuddenDeath], "aliases", rep.AliasWordings, "clarifications", rep.AliasClarify)
 
 	dir := dataDir()
 	if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -159,16 +159,12 @@ func runCheck(args []string) int {
 	}
 	fmt.Printf("Folder:            %s\n", questionsDir())
 	fmt.Printf("Catalogue:         %d questions\n", rep.Catalogue)
-	fmt.Printf("Playable:          %d questions\n", rep.Included)
+	fmt.Printf("Playable:          %d questions, %d answers\n", rep.Included, rep.Answers)
 	fmt.Printf("Main game:         %d\n", rep.ByMode[questions.MainGame])
 	fmt.Printf("Fast Money:        %d\n", rep.ByMode[questions.FastMoney])
 	fmt.Printf("Sudden death:      %d\n", rep.ByMode[questions.SuddenDeath])
 	fmt.Printf("Most answers:      %d on one board\n", rep.MaxAnswers)
-	if rep.AliasFile {
-		fmt.Printf("Answer metadata:   %d questions, %d answers with aliases, %d clarifications\n", rep.AliasQuestion, rep.AliasAnswers, rep.AliasClarify)
-	} else {
-		fmt.Printf("Answer metadata:   none (judging uses the survey wording only)\n")
-	}
+	fmt.Printf("Answer metadata:   %d questions, %d answers, %d aliases, %d clarifications\n", rep.AliasQuestion, rep.AliasAnswers, rep.AliasWordings, rep.AliasClarify)
 	cats := map[string]int{}
 	for _, q := range bank.All() {
 		cats[q.Category]++
@@ -192,6 +188,9 @@ func runCheck(args []string) int {
 	}
 	if rep.ByMode[questions.FastMoney] < 5 {
 		fmt.Fprintln(os.Stderr, "! Fewer than 5 Fast Money questions: Fast Money will have to be skipped.")
+		problems++
+	}
+	if rep.NoMetadata > 0 {
 		problems++
 	}
 	if problems == 0 {

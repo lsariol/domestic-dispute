@@ -68,12 +68,14 @@ type Bank struct {
 type Report struct {
 	Catalogue     int
 	Included      int
+	Answers       int
 	ByMode        map[Mode]int
 	MaxAnswers    int
-	AliasFile     bool
 	AliasQuestion int
 	AliasAnswers  int
+	AliasWordings int
 	AliasClarify  int
+	NoMetadata    int
 	Warnings      []string
 }
 
@@ -93,8 +95,8 @@ type rawMeta struct {
 	GameModes  []string `json:"game_modes"`
 }
 
-// Load reads a questions folder: the catalogue, the curation metadata and,
-// when present, the answer metadata.
+// Load reads a questions folder: the catalogue, the curation metadata and
+// the answer metadata.
 func Load(dir string) (*Bank, Report, error) {
 	return LoadFS(os.DirFS(dir), dir)
 }
@@ -137,6 +139,7 @@ func LoadFS(fsys fs.FS, name string) (*Bank, Report, error) {
 		q.Category = m.Category
 		b.questions[q.ID] = q
 		rep.Included++
+		rep.Answers += len(q.Answers)
 		rep.MaxAnswers = max(rep.MaxAnswers, len(q.Answers))
 		for _, mode := range m.GameModes {
 			md := Mode(mode)
@@ -155,18 +158,10 @@ func LoadFS(fsys fs.FS, name string) (*Bank, Report, error) {
 	}
 
 	var am AnswerMetadata
-	err := readJSON(fsys, AnswerMetadataFile, &am)
-	switch {
-	case errors.Is(err, fs.ErrNotExist):
-		rep.Warnings = append(rep.Warnings, AnswerMetadataFile+" is missing: answers are judged against the survey wording only")
-	case err != nil:
-		return nil, rep, fmt.Errorf("questions: %w; fix the file or remove it to judge against the survey wording only", err)
-	default:
-		rep.AliasFile = true
-		if err := b.attachAliases(&am, &rep); err != nil {
-			return nil, rep, err
-		}
+	if err := readJSON(fsys, AnswerMetadataFile, &am); err != nil {
+		return nil, rep, fmt.Errorf("questions: %w; put the answer metadata in %s", err, filepath.Join(name, AnswerMetadataFile))
 	}
+	b.attachAliases(&am, &rep)
 	return b, rep, nil
 }
 
@@ -196,6 +191,9 @@ func (b *Bank) All() []*Question {
 	slices.SortFunc(out, func(a, b *Question) int { return cmp.Compare(a.ID, b.ID) })
 	return out
 }
+
+// InMode reports whether a playable question may be drawn in a mode.
+func (b *Bank) InMode(id string, m Mode) bool { return slices.Contains(b.modes[m], id) }
 
 // Count is the number of playable questions in a mode.
 func (b *Bank) Count(m Mode) int { return len(b.modes[m]) }
@@ -248,39 +246,68 @@ func (b *Bank) candidates(m Mode, exclude map[string]bool, uses map[string]int) 
 const FastMoneyTarget = 200
 
 // PickFastMoney draws n different fast money questions whose best two
-// answers add up to at least the target, so winning is possible.
+// answers add up to at least the target, so winning is possible. It reuses
+// questions played this session only when the unplayed ones can't reach it.
 func (b *Bank) PickFastMoney(n int, exclude map[string]bool, uses map[string]int, rng *rand.Rand) ([]*Question, bool) {
-	pool := b.modes[FastMoney]
-	if len(pool) < n {
+	if len(b.modes[FastMoney]) < n {
 		return nil, false
 	}
-	ex := map[string]bool{}
-	for k, v := range exclude {
-		ex[k] = v
-	}
-	for attempt := 0; attempt < 200; attempt++ {
-		var picked []*Question
-		used := map[string]bool{}
-		total := 0
-		for len(picked) < n {
-			ids := b.candidates(FastMoney, mergeSets(ex, used), uses)
-			ids = slices.DeleteFunc(ids, func(id string) bool { return used[id] })
-			if len(ids) == 0 {
-				break
+	// Least played first, then any unplayed, then repeats as a last resort.
+	tries := []struct {
+		ex       map[string]bool
+		uses     map[string]int
+		attempts int
+	}{{exclude, uses, 100}, {exclude, nil, 100}, {nil, nil, 100}}
+	for k, t := range tries {
+		if k == 2 {
+			if best := b.bestFastMoney(n, exclude); best != nil {
+				return best, true
 			}
-			q := b.questions[ids[rng.IntN(len(ids))]]
-			used[q.ID] = true
-			picked = append(picked, q)
-			total += q.TopTwo()
 		}
-		if len(picked) == n && total >= FastMoneyTarget {
-			return picked, true
-		}
-		if attempt > 100 {
-			ex = map[string]bool{} // allow repeats rather than fail
+		for range t.attempts {
+			var picked []*Question
+			used := map[string]bool{}
+			total := 0
+			for len(picked) < n {
+				ids := b.candidates(FastMoney, mergeSets(t.ex, used), t.uses)
+				ids = slices.DeleteFunc(ids, func(id string) bool { return used[id] })
+				if len(ids) == 0 {
+					break
+				}
+				q := b.questions[ids[rng.IntN(len(ids))]]
+				used[q.ID] = true
+				picked = append(picked, q)
+				total += q.TopTwo()
+			}
+			if len(picked) == n && total >= FastMoneyTarget {
+				return picked, true
+			}
 		}
 	}
 	return nil, false
+}
+
+// bestFastMoney is the n unexcluded questions with the highest top two, if
+// they reach the target: the set a random draw may miss in a thin pool.
+func (b *Bank) bestFastMoney(n int, exclude map[string]bool) []*Question {
+	var pool []*Question
+	for _, id := range b.modes[FastMoney] {
+		if !exclude[id] {
+			pool = append(pool, b.questions[id])
+		}
+	}
+	if len(pool) < n {
+		return nil
+	}
+	slices.SortStableFunc(pool, func(x, y *Question) int { return cmp.Compare(y.TopTwo(), x.TopTwo()) })
+	total := 0
+	for _, q := range pool[:n] {
+		total += q.TopTwo()
+	}
+	if total < FastMoneyTarget {
+		return nil
+	}
+	return pool[:n]
 }
 
 func mergeSets(a, b map[string]bool) map[string]bool {

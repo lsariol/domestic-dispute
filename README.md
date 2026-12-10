@@ -13,14 +13,17 @@ game and one phone runs it, so nobody has to sit out as the host.
   turns, three strikes, steals, double and triple rounds, a 300-point target
   and sudden death.
 - Type what a player says and the game judges it: it ignores case,
-  punctuation, plurals and small spelling mistakes, accepts extra wordings
-  from the answer metadata, asks for a more specific answer when a guess
-  could mean several answers, and doesn't strike an answer already on the board.
+  punctuation, accents, plurals and small spelling mistakes in longer words,
+  accepts other wordings from the answer metadata and each alternative of an
+  answer such as `Beer/Wine`, asks for a more specific answer when a guess is
+  too broad or could mean several answers, and doesn't strike an answer
+  already on the board.
 - Hidden answers never leave the server, so the person holding the phone
   plays on equal terms.
-- Fast Money for the winning team: a timer, quick entry with pass and
-  return, fixing typos after the clock, duplicate detection for the second
-  player, and a dramatic reveal toward 200 points.
+- Fast Money for the winning team: five questions that can always reach
+  200 points together, a timer, quick entry with pass and return, fixing
+  typos after the clock, duplicate detection for the second player (another
+  wording of the same answer counts too), and a dramatic reveal.
 - Round summaries, a winner celebration and a highlights screen with
   individual awards and the evening's standings.
 - A game menu on the phone to pause, undo, correct a ruling, change who is
@@ -54,7 +57,12 @@ Press **F** on the TV for full screen and click once to turn on sound. Press
 **P** to show a new pairing code if the controller phone is lost.
 
 `go run ./cmd/feud help` lists the other commands. `feud check` loads the
-question files and prints counts, never their content.
+question files and prints counts, never their content. To check a real
+questions folder against the judge, again printing counts and IDs only:
+
+```bash
+FEUD_QUESTIONS=/path/to/questions go test -run TestCatalogue -v ./internal/judge
+```
 
 ## Configuration
 
@@ -74,38 +82,40 @@ Everything is read from the environment.
 ### Questions
 
 The survey files aren't in this repository, since they'd give the answers
-away. The questions folder holds:
+away. The questions folder holds all three:
 
-| File | Required | Contents |
-|---|---|---|
-| `questions.json` | yes | The catalogue: each question's `id`, `question`, `survey_qualifiers` and `answers` (`id`, `rank`, `text`, `points`) |
-| `question-metadata.json` | yes | A list of `question_id`, `include`, `primary_category` and `game_modes` (`main_game`, `fast_money`, `sudden_death`) |
-| `answer-metadata.json` | no | Extra accepted wordings and clarification triggers, described below |
+| File | Contents |
+|---|---|
+| `questions.json` | The catalogue: each question's `id`, `question`, `survey_qualifiers` and `answers` (`id`, `rank`, `text`, `points`) |
+| `question-metadata.json` | A list of `question_id`, `include`, `primary_category` and `game_modes` (`main_game`, `fast_money`, `sudden_death`) |
+| `answer-metadata.json` | Other accepted wordings and clarification triggers for each included question, described below |
 
-Without `answer-metadata.json`, guesses are judged against the survey wording
-alone. With it, the file looks like this:
+Only questions with `include` set are played, each only in its
+`game_modes`. The answer metadata refers to the catalogue's IDs:
 
 ```json
 {
-  "schema_version": "1.0.0",
-  "groups": { "SLEEP": ["slept in", "slept late"] },
   "questions": [
     {
       "question_id": "q_…",
-      "answers": [{ "answer_id": "q_…_a02", "accept": ["@SLEEP", "snoozed"] }],
-      "clarify": [{ "guess": "bug", "answer_ids": ["q_…_a01", "q_…_a02"] }],
-      "reject": ["bun"]
+      "answers": [{ "answer_id": "q_…_a02", "aliases": ["slept in", "snoozed"] }],
+      "clarifications": [{ "guess": "bug", "answer_ids": ["q_…_a01", "q_…_a02"] }]
     }
   ]
 }
 ```
 
-- `accept` lists more wordings for an answer; `@NAME` stands for every
-  wording in the group `NAME`.
-- `clarify` lists guesses that could mean several answers: the player is
-  asked to be more specific instead of getting a strike.
-- `reject` lists guesses that must never count, even if they're spelled like
-  an answer.
+- `aliases` lists other wordings that count as the answer.
+- `clarifications` lists guesses too broad to rule on: the player is asked
+  to be more specific instead of getting a strike, even when the guess names
+  a single answer. A guess that is exactly one answer's complete survey
+  wording is accepted all the same.
+
+A survey answer with alternatives, such as `Beer/Wine` or `Cheat on
+wife/husband`, also accepts each alternative on its own. Slashes in
+abbreviations such as `24/7` or `w/` are left alone. Spelling mistakes are
+forgiven only in longer words, and a guess that could mean two answers equally
+well asks for a more specific answer rather than picking one.
 
 The made-up questions in [internal/questions/demo](internal/questions/demo)
 show all three files.

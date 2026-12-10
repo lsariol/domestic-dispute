@@ -3,6 +3,7 @@ package judge
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 
@@ -17,17 +18,18 @@ const (
 	Correct   Outcome = "correct"   // matches an answer that's still hidden
 	Incorrect Outcome = "incorrect" // matches nothing
 	Revealed  Outcome = "revealed"  // matches an answer already on the board
-	Clarify   Outcome = "clarify"   // could mean several answers: be more specific
+	Clarify   Outcome = "clarify"   // too broad or could mean several answers
 )
 
 // Result is the ruling on one guess. Answer indexes the question's answers.
+// Candidates stays on the server: it would hint at hidden answers.
 type Result struct {
 	Outcome    Outcome
 	Answer     int
 	Candidates []int
 }
 
-// Aliases supplies the optional answer metadata of a question.
+// Aliases supplies the answer metadata of a question.
 type Aliases interface {
 	Aliases(questionID string) *questions.QuestionAliases
 }
@@ -39,15 +41,14 @@ type Judge struct {
 	cache map[string]*index
 }
 
-// New returns a judge that also reads alias metadata from src, which may be nil.
+// New returns a judge that also reads answer metadata from src, which may be nil.
 func New(src Aliases) *Judge {
 	return &Judge{src: src, cache: map[string]*index{}}
 }
 
-// Scores of a guess against one wording; a guess needs minScore to count.
+// Scores of a guess against one wording of an answer, for the fuzzy
+// fallback; a guess needs minScore to count.
 const (
-	scoreExact    = 100
-	scoreCompact  = 96
 	scoreSpelling = 90
 	scoreContains = 70
 	scorePart     = 62
@@ -67,21 +68,30 @@ type clarification struct {
 }
 
 type index struct {
-	keys    [][]key
+	full    [][]form // each answer's complete survey wording
+	keys    [][]key  // every wording that counts: full, parts of compounds, aliases
 	clarify []clarification
-	reject  []form
 }
 
 var (
-	parens  = regexp.MustCompile(`\(([^)]*)\)`)
-	splitOr = regexp.MustCompile(`(?i)\s*/\s*|\s+or\s+`)
+	parens = regexp.MustCompile(`\(([^)]*)\)`)
+	spaced = regexp.MustCompile(`\s+/\s+`)
 )
 
-// wordings splits a survey answer such as "Soccer/Football" or
-// "Remote (TV)" into the wordings a player might say.
+// pronouns are slash pairs that only make sense inside their phrase:
+// "his/her phone" is "his phone" or "her phone", never "his".
+var pronouns = map[string]bool{
+	"he": true, "she": true, "him": true, "her": true, "his": true, "hers": true,
+	"they": true, "them": true, "their": true,
+}
+
+// wordings splits a survey answer into what a player might say: "Remote
+// (TV)" gives "Remote" and "TV remote"; "Beer/Wine" gives each side;
+// "Cheat on wife/husband" gives "Cheat on wife" and "Cheat on husband".
+// The complete wording comes first.
 func wordings(text string) (strong, weak []string) {
 	add := func(list *[]string, s string) {
-		if s = strings.TrimSpace(s); s != "" {
+		if s = strings.Join(strings.Fields(s), " "); s != "" && !slices.Contains(*list, s) {
 			*list = append(*list, s)
 		}
 	}
@@ -94,10 +104,104 @@ func wordings(text string) (strong, weak []string) {
 			add(&weak, m[1])
 		}
 	}
-	for _, part := range splitOr.Split(bare, -1) {
-		add(&strong, part)
+	for _, alt := range spaced.Split(bare, -1) {
+		for _, w := range compounds(alt) {
+			add(&strong, w)
+		}
 	}
 	return strong, weak
+}
+
+// compounds expands the slashes inside one phrase. A slash between two
+// words is read both ways, since "Beer/Hard liquor" means "Beer" or "Hard
+// liquor" while "Hot/Cold water" means "Hot water" or "Cold water": both
+// readings are kept. Slashes in abbreviations ("24/7", "w/", "and/or",
+// "s/he") are left alone.
+func compounds(phrase string) []string {
+	words := strings.Fields(phrase)
+	out := []string{phrase}
+	var at []int
+	for i, w := range words {
+		if splittable(w) {
+			at = append(at, i)
+		}
+	}
+	if len(at) == 0 {
+		return out
+	}
+	// In place: every combination of one side per slashed word.
+	variants := [][]string{nil}
+	for i, w := range words {
+		sides := []string{w}
+		if slices.Contains(at, i) {
+			sides = strings.Split(w, "/")
+		}
+		var next [][]string
+		for _, v := range variants {
+			for _, s := range sides {
+				next = append(next, append(slices.Clone(v), s))
+			}
+		}
+		variants = next
+		if len(variants) > 16 {
+			return out // a pathological answer: keep it whole
+		}
+	}
+	for _, v := range variants {
+		out = append(out, strings.Join(v, " "))
+	}
+	// Whole sides: only for one slashed word, and not for pronoun pairs.
+	if len(at) == 1 {
+		i := at[0]
+		sides := strings.Split(words[i], "/")
+		if !pronounPair(sides) {
+			first := append(slices.Clone(words[:i]), sides[0])
+			out = append(out, strings.Join(first, " "))
+			for _, s := range sides[1 : len(sides)-1] {
+				out = append(out, s)
+			}
+			last := append([]string{sides[len(sides)-1]}, words[i+1:]...)
+			out = append(out, strings.Join(last, " "))
+		}
+	}
+	return out
+}
+
+// splittable reports whether a word's slashes separate real alternatives.
+func splittable(w string) bool {
+	if !strings.Contains(w, "/") {
+		return false
+	}
+	sides := strings.Split(w, "/")
+	digits := 0
+	for _, s := range sides {
+		letters := 0
+		for _, r := range s {
+			switch {
+			case r >= '0' && r <= '9':
+				digits++
+				letters++
+			case r != '.' && r != '\'' && r != '-':
+				letters++
+			}
+		}
+		if letters < 2 {
+			return false // "w/", "s/he", "a/c"
+		}
+	}
+	if digits > 0 && digits == len(strings.ReplaceAll(w, "/", "")) {
+		return false // "24/7", "50/50"
+	}
+	return !strings.EqualFold(w, "and/or")
+}
+
+func pronounPair(sides []string) bool {
+	for _, s := range sides {
+		if !pronouns[strings.ToLower(s)] {
+			return false
+		}
+	}
+	return true
 }
 
 func (j *Judge) index(q *questions.Question) *index {
@@ -110,11 +214,16 @@ func (j *Judge) index(q *questions.Question) *index {
 	if j.src != nil {
 		meta = j.src.Aliases(q.ID)
 	}
-	ix := &index{keys: make([][]key, len(q.Answers))}
+	ix := &index{full: make([][]form, len(q.Answers)), keys: make([][]key, len(q.Answers))}
 	pos := map[string]int{}
 	for i, a := range q.Answers {
 		pos[a.ID] = i
 		strong, weak := wordings(a.Text)
+		for _, w := range []string{a.Text, parens.ReplaceAllString(a.Text, " ")} {
+			if f := normalize(w); f.joined != "" {
+				ix.full[i] = append(ix.full[i], f)
+			}
+		}
 		strong = append(strong, meta.Accepted(a.ID)...)
 		for _, w := range strong {
 			if f := normalize(w); f.joined != "" {
@@ -128,10 +237,10 @@ func (j *Judge) index(q *questions.Question) *index {
 		}
 	}
 	if meta != nil {
-		for _, c := range meta.Clarify {
+		for _, c := range meta.Clarifications {
 			cl := clarification{f: normalize(c.Guess)}
 			for _, id := range c.AnswerIDs {
-				if i, ok := pos[id]; ok {
+				if i, ok := pos[id]; ok && !slices.Contains(cl.answers, i) {
 					cl.answers = append(cl.answers, i)
 				}
 			}
@@ -139,23 +248,53 @@ func (j *Judge) index(q *questions.Question) *index {
 				ix.clarify = append(ix.clarify, cl)
 			}
 		}
-		for _, r := range meta.Reject {
-			if f := normalize(r); f.joined != "" {
-				ix.reject = append(ix.reject, f)
-			}
-		}
 	}
 	j.cache[q.ID] = ix
 	return ix
 }
 
+// same reports whether two forms are the same words, spacing aside.
+func same(a, b form) bool { return a.joined == b.joined || a.compact == b.compact }
+
 // Judge rules on a guess; revealed marks the answers already on the board.
+// In order: the complete wording of one answer wins; then a clarification
+// asks for more; then an exact alias or part of a compound answer; then a
+// careful spelling and word match.
 func (j *Judge) Judge(q *questions.Question, guess string, revealed []bool) Result {
 	g := normalize(guess)
 	if g.joined == "" {
 		return Result{Outcome: Incorrect, Answer: -1}
 	}
 	ix := j.index(q)
+
+	var exact []int
+	for i, fs := range ix.full {
+		if slices.ContainsFunc(fs, func(f form) bool { return same(f, g) }) {
+			exact = append(exact, i)
+		}
+	}
+	if len(exact) > 0 {
+		return settle(exact, revealed)
+	}
+
+	if cl := ix.clarifyFor(g, false); cl != nil {
+		return broad(cl, revealed)
+	}
+
+	exact = exact[:0]
+	for i, keys := range ix.keys {
+		if slices.ContainsFunc(keys, func(k key) bool { return !k.weak && same(k.f, g) }) {
+			exact = append(exact, i)
+		}
+	}
+	if len(exact) > 0 {
+		return settle(exact, revealed)
+	}
+
+	if cl := ix.clarifyFor(g, true); cl != nil {
+		return broad(cl, revealed)
+	}
+
 	scores := make([]int, len(q.Answers))
 	top := 0
 	for i, keys := range ix.keys {
@@ -168,18 +307,6 @@ func (j *Judge) Judge(q *questions.Question, guess string, revealed []bool) Resu
 		}
 		top = max(top, scores[i])
 	}
-	if top < scoreCompact {
-		for _, c := range ix.clarify {
-			if c.f.compact == g.compact || near(c.f.compact, g.compact) {
-				return settle(c.answers, revealed)
-			}
-		}
-		for _, r := range ix.reject {
-			if r.compact == g.compact {
-				return Result{Outcome: Incorrect, Answer: -1}
-			}
-		}
-	}
 	if top < minScore {
 		return Result{Outcome: Incorrect, Answer: -1}
 	}
@@ -190,6 +317,34 @@ func (j *Judge) Judge(q *questions.Question, guess string, revealed []bool) Resu
 		}
 	}
 	return settle(cands, revealed)
+}
+
+// clarifyFor finds the answers of the clarifications a guess matches,
+// exactly or, when fuzzy is set, within spelling tolerance.
+func (ix *index) clarifyFor(g form, fuzzy bool) []int {
+	var out []int
+	for _, c := range ix.clarify {
+		if same(c.f, g) || fuzzy && (near(c.f.compact, g.compact) || near(c.f.spelled, g.spelled)) {
+			for _, i := range c.answers {
+				if !slices.Contains(out, i) {
+					out = append(out, i)
+				}
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// broad rules on a guess a clarification names: it's never accepted, even
+// for a single answer, but it's a repeat when all its answers are up.
+func broad(cands []int, revealed []bool) Result {
+	for _, i := range cands {
+		if i >= len(revealed) || !revealed[i] {
+			return Result{Outcome: Clarify, Answer: -1, Candidates: cands}
+		}
+	}
+	return Result{Outcome: Revealed, Answer: cands[0]}
 }
 
 // settle turns the answers a guess could mean into a ruling.
@@ -209,15 +364,21 @@ func settle(cands []int, revealed []bool) Result {
 	return Result{Outcome: Revealed, Answer: cands[0]}
 }
 
-// score rates how well a guess matches one wording of an answer.
+// negations turn a guess into its opposite: "not drinking" isn't "drinking".
+var negations = map[string]bool{"not": true, "no": true, "never": true, "dont": true, "didnt": true, "without": true, "cant": true, "wont": true}
+
+func negated(f form) bool {
+	return slices.ContainsFunc(f.tokens, func(t string) bool { return negations[t] })
+}
+
+// score rates how close a guess is to one wording of an answer, as a whole:
+// a misspelling of all of it, or the same words give or take a couple.
 func score(g, k form) int {
 	switch {
-	case g.joined == k.joined:
-		return scoreExact
-	case g.compact == k.compact:
-		return scoreCompact
-	case near(g.compact, k.compact):
+	case near(g.compact, k.compact) || near(g.spelled, k.spelled):
 		return scoreSpelling
+	case negated(g) != negated(k):
+		return 0
 	case covers(g.content, k.content) && len(g.content) <= len(k.content)+2:
 		return scoreContains
 	case covers(k.content, g.content) && 2*len(g.content) >= len(k.content) && longest(g.content) >= 4:
@@ -261,7 +422,7 @@ func (j *Judge) Same(q *questions.Question, a, b string) bool {
 	if fa.joined == "" || fb.joined == "" {
 		return false
 	}
-	if fa.compact == fb.compact || near(fa.compact, fb.compact) {
+	if same(fa, fb) || near(fa.compact, fb.compact) {
 		return true
 	}
 	ra, rb := j.Judge(q, a, nil), j.Judge(q, b, nil)

@@ -9,6 +9,7 @@ import (
 type form struct {
 	joined  string   // tokens joined by single spaces
 	compact string   // tokens joined with no space
+	spelled string   // tokens before stemming joined with no space, for typos
 	tokens  []string // every token
 	content []string // tokens that aren't stop words
 }
@@ -66,12 +67,15 @@ func normalize(s string) form {
 		raw = raw[1:]
 	}
 	f := form{}
+	var b2 strings.Builder
 	for _, t := range raw {
 		if n, ok := numbers[t]; ok {
 			t = n
 		}
+		b2.WriteString(t)
 		f.tokens = append(f.tokens, stem(t))
 	}
+	f.spelled = b2.String()
 	for i, t := range f.tokens {
 		if !stopWords[raw[i]] {
 			f.content = append(f.content, t)
@@ -112,28 +116,31 @@ func stem(t string) string {
 	return t
 }
 
-// tolerance is how many edits a word of n letters may be off by.
+// tolerance is how many edits a word of n letters may be off by. Short
+// words get none: "beer" and "deer", "horse" and "house" are different.
 func tolerance(n int) int {
 	switch {
-	case n <= 4:
+	case n <= 5:
 		return 0
-	case n <= 6:
+	case n <= 8:
 		return 1
-	case n <= 9:
+	case n <= 12:
 		return 2
 	default:
 		return 3
 	}
 }
 
-// near reports whether two normalized strings are within spelling tolerance.
+// near reports whether two normalized strings are within spelling
+// tolerance. The first letter must agree: typos rarely change it, and
+// "mother" and "bother" are different words.
 func near(a, b string) bool {
 	if a == b {
 		return true
 	}
 	ra, rb := []rune(a), []rune(b)
 	tol := tolerance(min(len(ra), len(rb)))
-	if tol == 0 || abs(len(ra)-len(rb)) > tol {
+	if tol == 0 || abs(len(ra)-len(rb)) > tol || ra[0] != rb[0] {
 		return false
 	}
 	return distance(ra, rb) <= tol

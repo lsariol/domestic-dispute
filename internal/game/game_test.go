@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -59,6 +60,11 @@ type harness struct {
 	s   *Session
 	env Env
 	now time.Time
+
+	// meta, when set, is the real answer metadata: views are then checked
+	// for aliases and clarifications too, by whole strings, and failures
+	// name IDs only.
+	meta judge.Aliases
 }
 
 func newHarness(t *testing.T) *harness {
@@ -114,6 +120,10 @@ func (h *harness) checkNoLeak() {
 	h.t.Helper()
 	g := h.s.Game
 	if g == nil {
+		return
+	}
+	if h.meta != nil {
+		h.checkNoLeakStrict()
 		return
 	}
 	var hidden []string
@@ -660,4 +670,124 @@ func TestQuestionsAreNotRepeated(t *testing.T) {
 func mustJSON(v any) string {
 	data, _ := json.Marshal(v)
 	return string(data)
+}
+
+// broadGuesses gives every synthetic board a clarification naming its top two answers.
+type broadGuesses struct{}
+
+func (broadGuesses) Aliases(id string) *questions.QuestionAliases {
+	return &questions.QuestionAliases{QuestionID: id, Clarifications: []questions.Clarification{
+		{Guess: "phonetic word", AnswerIDs: []string{id + "_a01", id + "_a02"}},
+	}}
+}
+
+func TestFastMoneyBroadGuesses(t *testing.T) {
+	h := newHarness(t)
+	h.env.Judge = judge.New(broadGuesses{})
+	h.playToFastMoney()
+	g := h.s.Game
+	h.do(Command{Name: "fmChoose", Players: []string{g.Order[0][0], g.Order[0][1]}})
+	h.do(Command{Name: "fmStart"})
+	h.do(Command{Name: "fmAnswer", Text: "phonetic word"})
+	if h.s.Event.Kind != "fm_clarify" || h.s.Game.FM.Current != 0 || h.s.Game.FM.Entries[0][0].Done {
+		t.Fatalf("a broad guess should ask for more, got %+v", h.s.Event)
+	}
+	for range 5 {
+		h.do(Command{Name: "fmAnswer", Text: "nothing"})
+	}
+	h.phase(PhaseFMReview)
+	if err := h.fail(Command{Name: "fmEdit", Index: 2, Text: "phonetic word"}); !strings.Contains(err.Error(), "more specifically") {
+		t.Fatalf("a broad correction should be refused, got %v", err)
+	}
+	if e := h.s.Game.FM.Entries[0][2]; e.Text != "nothing" || e.Points != 0 {
+		t.Fatalf("a refused correction changed the entry: %+v", e)
+	}
+}
+
+// secret is hidden text and where it comes from, for reporting by ID.
+type secret struct{ question, kind string }
+
+// checkNoLeakStrict fails if any string in either view is a hidden answer,
+// alias or clarification of a board in play. Public strings are allowed:
+// question text, revealed answers and what a player typed.
+func (h *harness) checkNoLeakStrict() {
+	h.t.Helper()
+	g := h.s.Game
+	hidden := map[string]secret{}
+	public := map[string]bool{}
+	norm := func(s string) string { return strings.ToLower(strings.Join(strings.Fields(s), " ")) }
+	addBoard := func(q *questions.Question, found []bool, all bool) {
+		public[norm(q.Text)] = true
+		for _, x := range q.Qualifiers {
+			public[norm(x)] = true
+		}
+		meta := h.meta.Aliases(q.ID)
+		for i, a := range q.Answers {
+			if all || found != nil && found[i] {
+				public[norm(a.Text)] = true
+				continue
+			}
+			hidden[norm(a.Text)] = secret{q.ID, "answer"}
+			for _, w := range meta.Accepted(a.ID) {
+				hidden[norm(w)] = secret{q.ID, "alias"}
+			}
+		}
+		if meta != nil && !all {
+			for _, c := range meta.Clarifications {
+				hidden[norm(c.Guess)] = secret{q.ID, "clarification"}
+			}
+		}
+	}
+	if r := g.round(); r != nil {
+		addBoard(&r.Question, r.Found, r.ShowAll)
+	}
+	if fm := g.FM; fm != nil {
+		for i := range fm.Questions {
+			addBoard(&fm.Questions[i], nil, false)
+		}
+		for t := range 2 {
+			for _, e := range fm.Entries[t] {
+				public[norm(e.Text)] = true
+			}
+		}
+	}
+	for _, p := range h.s.Players {
+		public[norm(p.Name)] = true
+	}
+	for _, role := range []Role{RoleTV, RoleController} {
+		v := h.s.View(role, h.now)
+		public[norm(v.Event.Text)] = true
+		var tree any
+		if err := json.Unmarshal([]byte(mustJSON(v)), &tree); err != nil {
+			h.t.Fatal(err)
+		}
+		walkStrings(tree, "", func(path, s string) {
+			if fixedField.MatchString(path) {
+				return // the app's own words: "tv", "faceoff", "correct", "Round 2"
+			}
+			n := norm(s)
+			if sec, ok := hidden[n]; ok && !public[n] {
+				h.t.Fatalf("%s view in phase %s holds a hidden %s of question %s at %s", role, h.s.Phase, sec.kind, sec.question, path)
+			}
+		})
+	}
+}
+
+// fixedField matches view fields whose values come from the app, not the survey.
+var fixedField = regexp.MustCompile(`(^\.role|\.phase|\.kind|\.outcome|\.label|\.progress\[\d+\]|\.results\[\d+\])$`)
+
+// walkStrings calls f with every string in a decoded JSON value and its path.
+func walkStrings(v any, path string, f func(path, s string)) {
+	switch x := v.(type) {
+	case string:
+		f(path, x)
+	case []any:
+		for i, e := range x {
+			walkStrings(e, fmt.Sprintf("%s[%d]", path, i), f)
+		}
+	case map[string]any:
+		for k, e := range x {
+			walkStrings(e, path+"."+k, f)
+		}
+	}
 }
