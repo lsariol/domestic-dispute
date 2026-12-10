@@ -104,7 +104,8 @@ html, body { background: #030a16; }
 .pill::after { content: " 🎄"; }
 .bank { background: #3a0a10cc; }
 .bank .small-caps::before { content: "🎁 "; }
-.strike.on { color: #fff; border-color: #ff3045; background: repeating-linear-gradient(45deg, #e3263a 0 10px, #b5101f 10px 20px); text-shadow: 0 0 14px #ff0000; }
+.strike.on { color: #fff; border-color: #ff3045; background: repeating-linear-gradient(45deg, #e3263a 0 10px, #b5101f 10px 20px); }
+.strike.on::before, .strike.on::after { box-shadow: 0 0 14px #ff0000; }
 .status { background: rgba(4, 12, 24, 0.55); }
 
 /* The big wrong-answer strikes are crossed candy canes; the small strike
