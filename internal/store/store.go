@@ -71,7 +71,12 @@ func Open(ctx context.Context, path string) (*Store, error) {
 }
 
 // Close closes the database.
-func (s *Store) Close() error { return s.db.Close() }
+func (s *Store) Close() error {
+	if err := s.db.Close(); err != nil {
+		return fmt.Errorf("database: close: %w", err)
+	}
+	return nil
+}
 
 func (s *Store) migrate(ctx context.Context) error {
 	var version int
@@ -198,7 +203,10 @@ func (s *Store) Uses(ctx context.Context) (map[string]int, error) {
 		}
 		out[id] = n
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("database: read question use: %w", err)
+	}
+	return out, nil
 }
 
 // Ping checks the database answers.

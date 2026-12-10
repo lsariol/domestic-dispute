@@ -117,7 +117,11 @@ func runServe(args []string) int {
 		log.Error("database not opened", "component", "store", "err", err)
 		return 1
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Error("database not closed", "component", "store", "err", err)
+		}
+	}()
 
 	srv, err := server.New(ctx, server.Options{Log: log, Store: db, Bank: bank, Version: version(), ClientIP: os.Getenv("FEUD_CLIENT_IP_HEADER"), Theme: os.Getenv("FEUD_THEME")})
 	if err != nil {
@@ -181,21 +185,20 @@ func runCheck(args []string) int {
 	for _, w := range rep.Warnings {
 		fmt.Fprintf(os.Stderr, "! %s\n", w)
 	}
-	problems := 0
+	problems := len(rep.Warnings)
 	if rep.ByMode[questions.MainGame] < 5 {
-		fmt.Fprintln(os.Stderr, "! Fewer than 5 main-game questions: a game needs at least 4.")
+		fmt.Fprintf(os.Stderr, "! Fewer than 5 main-game questions: add main_game to more questions' game_modes in %s.\n", questions.QuestionMetaFile)
 		problems++
 	}
 	if rep.ByMode[questions.FastMoney] < 5 {
-		fmt.Fprintln(os.Stderr, "! Fewer than 5 Fast Money questions: Fast Money will have to be skipped.")
+		fmt.Fprintf(os.Stderr, "! Fewer than 5 Fast Money questions, so Fast Money will be skipped: add fast_money to more questions' game_modes in %s.\n", questions.QuestionMetaFile)
 		problems++
 	}
-	if rep.NoMetadata > 0 {
-		problems++
+	if problems > 0 {
+		fmt.Fprintln(os.Stderr, "✗ The question files aren't ready: fix the problems above and run feud check again.")
+		return 1
 	}
-	if problems == 0 {
-		fmt.Fprintln(os.Stderr, "✓ The question files are ready.")
-	}
+	fmt.Fprintln(os.Stderr, "✓ The question files are ready.")
 	return 0
 }
 
