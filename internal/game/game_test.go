@@ -794,3 +794,117 @@ func walkStrings(v any, path string, f func(path, s string)) {
 		}
 	}
 }
+
+// toSteal plays the current board to three strikes after one correct answer.
+func (h *harness) toSteal() {
+	h.t.Helper()
+	h.winFaceoff(0) // 40 in the bank
+	for _, g := range []string{"miss one", "miss two", "miss three"} {
+		h.answer(g)
+	}
+	h.phase(PhaseSteal)
+}
+
+func TestCorrectFailedStealAfterReveal(t *testing.T) {
+	h := newHarness(t)
+	h.start()
+	h.toSteal()
+	h.answer("garbled steal") // really the second answer, typed wrong
+	h.phase(PhaseRoundOver)
+	r := h.round()
+	if r.Winner != 0 || h.s.Game.Scores != [2]int{40, 0} || !r.ShowAll {
+		t.Fatalf("before: winner %d scores %v", r.Winner, h.s.Game.Scores)
+	}
+	// The board is up; the host sees the steal was right and corrects it.
+	if c := h.s.View(RoleController, h.now).Control; c.LastGuess == nil || c.LastGuess.Text != "garbled steal" {
+		t.Fatalf("the phone should offer the steal for correction, got %+v", c.LastGuess)
+	}
+	h.do(Command{Name: "rejudge", Text: h.ans(1)})
+	h.phase(PhaseRoundOver)
+	r = h.round()
+	if r.Winner != 1 || r.Awarded != 65 || h.s.Game.Scores != [2]int{0, 65} {
+		t.Fatalf("after: winner %d awarded %d scores %v", r.Winner, r.Awarded, h.s.Game.Scores)
+	}
+	h.do(Command{Name: "ruleWrong"}) // and back again
+	if r := h.round(); r.Winner != 0 || h.s.Game.Scores != [2]int{40, 0} {
+		t.Fatalf("rule wrong: winner %d scores %v", r.Winner, h.s.Game.Scores)
+	}
+}
+
+func TestCorrectThirdStrike(t *testing.T) {
+	h := newHarness(t)
+	h.start()
+	h.toSteal()
+	h.do(Command{Name: "rejudge", Text: h.ans(2)}) // the third "miss" was right
+	h.phase(PhasePlay)
+	if r := h.round(); r.Strikes != 2 || !r.Found[2] || r.Bank != 55 {
+		t.Fatalf("strikes %d found %v bank %d", r.Strikes, r.Found, r.Bank)
+	}
+}
+
+func TestRuleWrongAfterBoardCleared(t *testing.T) {
+	h := newHarness(t)
+	h.start()
+	h.winFaceoff(0)
+	for i := 1; i < len(h.round().Question.Answers)-1; i++ {
+		h.answer(h.ans(i))
+	}
+	h.answer("lucky guess") // ruled correct by mistake: pretend with a forced ruling
+	h.do(Command{Name: "rejudge", Text: h.ans(5)})
+	h.phase(PhaseRoundOver)
+	won := h.s.Game.Scores[0]
+	h.do(Command{Name: "ruleWrong"}) // the last answer wasn't really on the board
+	h.phase(PhasePlay)
+	if r := h.round(); r.Strikes != 1 || r.Found[5] || h.s.Game.Scores[0] != 0 || won != 100 {
+		t.Fatalf("strikes %d found %v scores %v (was %d)", r.Strikes, r.Found, h.s.Game.Scores, won)
+	}
+}
+
+func TestCorrectSuddenDeathFaceoff(t *testing.T) {
+	h := newHarness(t)
+	h.start()
+	for range RegularRounds {
+		h.do(Command{Name: "buzz", Team: 0})
+		h.answer("nothing")
+		h.answer("nothing either")
+		h.do(Command{Name: "buzz", Team: 1}) // the next pair tries the same board
+		h.answer(h.ans(5))
+		h.answer("nothing")
+		h.phase(PhasePlayOrPass)
+		h.do(Command{Name: "choose", Play: true})
+		for range MaxStrikes {
+			h.answer("miss")
+		}
+		h.answer("miss")
+		h.phase(PhaseRoundOver)
+		h.do(Command{Name: "next"})
+		h.do(Command{Name: "next"})
+	}
+	if !h.round().Sudden {
+		t.Fatal("expected sudden death")
+	}
+	h.do(Command{Name: "buzz", Team: 1})
+	h.answer(h.ans(1))
+	h.answer("typo for the top answer") // team 0 really said the top answer
+	h.phase(PhaseRoundOver)
+	if h.s.Game.Winner != 1 {
+		t.Fatalf("before: winner %d", h.s.Game.Winner)
+	}
+	h.do(Command{Name: "rejudge", Text: h.ans(0)})
+	h.phase(PhaseRoundOver)
+	if h.s.Game.Winner != 0 {
+		t.Fatalf("after: the game should go to team 0, winner %d scores %v", h.s.Game.Winner, h.s.Game.Scores)
+	}
+}
+
+func TestNoCorrectionOnceTheNextRoundStarts(t *testing.T) {
+	h := newHarness(t)
+	h.start()
+	h.toSteal()
+	h.answer("garbled steal")
+	h.do(Command{Name: "next"})
+	if c := h.s.View(RoleController, h.now).Control; c.LastGuess != nil {
+		t.Fatal("the phone shouldn't offer a correction after moving on")
+	}
+	h.fail(Command{Name: "rejudge", Text: "anything"})
+}
