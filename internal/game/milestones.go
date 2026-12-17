@@ -12,6 +12,7 @@ const (
 type Milestone struct {
 	Action   string        // MilestoneStarted or MilestoneCompleted
 	Game     int           // the game's number in its session, counting every game started there
+	Start    int64         // when the game started, in Unix milliseconds, or 0 when unknown
 	Players  int           // players on the two teams when the game started
 	Rounds   int           // completed only: main-game rounds played to the end
 	Duration time.Duration // completed only: time since the start, when Timed
@@ -36,7 +37,7 @@ func (s *Session) Milestones() []Milestone {
 	}
 	s.ended = nil
 	if g := s.Game; g != nil && g.Number > s.Reported.Start {
-		out = append(out, Milestone{Action: MilestoneStarted, Game: g.Number, Players: g.players()})
+		out = append(out, Milestone{Action: MilestoneStarted, Game: g.Number, Start: g.StartedAt, Players: g.players()})
 		s.Reported.Start = g.Number
 	}
 	return out
@@ -48,7 +49,7 @@ func (s *Session) leftPlay(now time.Time) {
 	if g == nil || g.Number == 0 {
 		return // a game started before games were numbered is never reported
 	}
-	m := Milestone{Action: MilestoneCompleted, Game: g.Number, Players: g.players(), Decided: g.Winner >= 0}
+	m := Milestone{Action: MilestoneCompleted, Game: g.Number, Start: g.StartedAt, Players: g.players(), Decided: g.Winner >= 0}
 	for _, r := range g.Rounds {
 		if r.Winner >= 0 {
 			m.Rounds++

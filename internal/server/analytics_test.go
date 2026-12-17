@@ -42,6 +42,22 @@ func (r *rig) waitEvents(name string, n int) []map[string]any {
 	}
 }
 
+// gameStart is the current game's start, in Unix milliseconds.
+func (r *rig) gameStart(id string) int64 {
+	r.t.Helper()
+	l := r.liveSession(id)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.s.Game == nil {
+		r.t.Fatal("no game in play")
+	}
+	return l.s.Game.StartedAt
+}
+
+func milestone(number int, start int64) game.Milestone {
+	return game.Milestone{Game: number, Start: start}
+}
+
 // liveSession is the server's copy of a session, for tests that set up a state directly.
 func (r *rig) liveSession(id string) *live {
 	r.t.Helper()
@@ -98,7 +114,7 @@ func TestGameEventsOnceOverReconnects(t *testing.T) {
 		t.Fatalf("want one game event, got %d", len(started))
 	}
 	checkGameEvent(t, started[0], "started", 3)
-	if started[0]["event_id"] != gameEventID(session, 1, "started") {
+	if started[0]["event_id"] != gameEventID(session, milestone(1, r.gameStart(session)), "started") {
 		t.Fatal("event_id isn't the game's")
 	}
 
@@ -136,6 +152,7 @@ func TestGameEventsOnceOverReconnects(t *testing.T) {
 	if n := len(r.events("game")); n != 1 {
 		t.Fatalf("want still one game event, got %d", n)
 	}
+	restarted := r.gameStart(session)
 
 	if e := ctl.do("endGame", nil); e != "" {
 		t.Fatal(e)
@@ -146,7 +163,7 @@ func TestGameEventsOnceOverReconnects(t *testing.T) {
 	}
 	done := all[1]
 	checkGameEvent(t, done, "completed", 3)
-	if done["outcome"] != "aborted" || done["round_count"] != float64(0) || done["event_id"] != gameEventID(session, 1, "completed") {
+	if done["outcome"] != "aborted" || done["round_count"] != float64(0) || done["event_id"] != gameEventID(session, milestone(1, restarted), "completed") {
 		t.Fatalf("completed: %v", done)
 	}
 	if d, ok := done["duration_ms"].(float64); !ok || d < 0 {
@@ -193,6 +210,7 @@ func TestGameEventsAcrossARestart(t *testing.T) {
 	addPlayers(t, ctl, map[int][]string{0: {"Ann"}, 1: {"Bob"}})
 	ctl.do("startGame", nil)
 	r.waitEvents("game", 1)
+	start := r.gameStart(session)
 	r.srv.Close()
 	r.ts.Close()
 
@@ -219,17 +237,19 @@ func TestGameEventsAcrossARestart(t *testing.T) {
 		t.Fatalf("want one game event, got %d", len(got))
 	}
 	checkGameEvent(t, got[0], "completed", 2)
-	if got[0]["outcome"] != "aborted" || got[0]["event_id"] != gameEventID(session, 1, "completed") {
+	if got[0]["outcome"] != "aborted" || got[0]["event_id"] != gameEventID(session, milestone(1, start), "completed") {
 		t.Fatalf("completed after restart: %v", got[0])
 	}
 }
 
 func TestGameEventIDs(t *testing.T) {
-	a := gameEventID("sess-a", 1, "started")
-	if a != gameEventID("sess-a", 1, "started") || !hexID.MatchString(a) {
+	first := milestone(1, 1765569600000)
+	a := gameEventID("sess-a", first, "started")
+	if a != gameEventID("sess-a", first, "started") || !hexID.MatchString(a) {
 		t.Fatalf("event_id %q isn't stable 32 hex", a)
 	}
-	ids := []string{a, gameEventID("sess-a", 1, "completed"), gameEventID("sess-a", 2, "started"), gameEventID("sess-b", 1, "started")}
+	ids := []string{a, gameEventID("sess-a", first, "completed"), gameEventID("sess-a", milestone(2, 1765569600000), "started"),
+		gameEventID("sess-b", first, "started"), gameEventID("sess-a", milestone(1, 1765573200000), "started")}
 	for i := range ids {
 		if slices.Contains(ids[i+1:], ids[i]) {
 			t.Fatalf("event_ids collide: %v", ids)

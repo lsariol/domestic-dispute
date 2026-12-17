@@ -30,14 +30,15 @@ func (s *Server) reportGames(session string, milestones []game.Milestone) {
 		_ = blackboxlog.Emit(context.Background(), s.log, blackboxlog.Event{
 			Name:   "game",
 			Action: m.Action,
-			ID:     gameEventID(session, m.Game, m.Action),
+			ID:     gameEventID(session, m, m.Action),
 			Attrs:  attrs,
 		})
 	}
 }
 
 // gameEventID is the same for one game's start, or its end, however often it's logged; it reveals neither the session nor the game.
-func gameEventID(session string, number int, action string) string {
-	sum := sha256.Sum256([]byte("domestic-dispute game event v1\x00" + session + "\x00" + strconv.Itoa(number) + "\x00" + action))
+func gameEventID(session string, m game.Milestone, action string) string {
+	key := "domestic-dispute game event v1\x00" + session + "\x00" + strconv.Itoa(m.Game) + "\x00" + strconv.FormatInt(m.Start, 10) + "\x00" + action
+	sum := sha256.Sum256([]byte(key))
 	return hex.EncodeToString(sum[:16])
 }

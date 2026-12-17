@@ -84,7 +84,8 @@ func TestMilestoneCompletedWithAWinner(t *testing.T) {
 	h.do(Command{Name: "next"})
 	h.phase(PhaseLobby)
 	m := onlyMilestone(t, h.milestones(), MilestoneCompleted)
-	if m.Game != 1 || !m.Decided || m.Rounds != 2 || m.Players != 5 || !m.Timed || m.Duration != 42*time.Minute {
+	if m.Game != 1 || !m.Decided || m.Rounds != 2 || m.Players != 5 || !m.Timed || m.Duration != 42*time.Minute ||
+		m.Start != h.now.Add(-42*time.Minute).UnixMilli() {
 		t.Fatalf("completed: %+v", m)
 	}
 	h.fail(Command{Name: "next"})
