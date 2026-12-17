@@ -40,7 +40,7 @@ the host.
 
 ## Requirements
 
-- Go 1.27.4
+- Go 1.27.5
 - Docker, to run the test stage or the container
 - The survey files (see [Questions](#questions)), or the built-in made-up
   questions for trying it out
