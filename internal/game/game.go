@@ -43,6 +43,8 @@ type Game struct {
 	PlayNext    [2]int      `json:"play_next"`
 	Winner      int         `json:"winner"`
 	FM          *FastMoney  `json:"fm,omitempty"`
+	Number      int         `json:"number,omitempty"`     // its place among the session's games started, from 1
+	StartedAt   int64       `json:"started_at,omitempty"` // Unix milliseconds
 }
 
 // Round is one survey board.
@@ -125,7 +127,11 @@ func (s *Session) startGame(env Env, _ Command) error {
 	if len(s.Teams[0].Players) == 0 || len(s.Teams[1].Players) == 0 {
 		return Error("Each team needs at least one player.")
 	}
-	g := &Game{Winner: -1}
+	s.Started++
+	g := &Game{Winner: -1, Number: s.Started}
+	if !env.Now.IsZero() {
+		g.StartedAt = env.Now.UnixMilli()
+	}
 	for t := range 2 {
 		g.Order[t] = slices.Clone(s.Teams[t].Players)
 		env.Rand.Shuffle(len(g.Order[t]), func(i, j int) { g.Order[t][i], g.Order[t][j] = g.Order[t][j], g.Order[t][i] })
@@ -220,14 +226,15 @@ func (s *Session) next(env Env, _ Command) error {
 		s.emit(Event{Kind: "highlights"})
 		return nil
 	case PhaseHighlights:
-		s.finishGame()
+		s.finishGame(env.Now)
 		return nil
 	}
 	return ErrPhase
 }
 
 // finishGame adds the game's statistics to the night's and opens the lobby.
-func (s *Session) finishGame() {
+func (s *Session) finishGame(now time.Time) {
+	s.leftPlay(now)
 	if s.Game != nil {
 		for id, st := range s.Game.Stats() {
 			if s.Totals[id] == nil {
@@ -242,11 +249,11 @@ func (s *Session) finishGame() {
 	s.emit(Event{Kind: "lobby"})
 }
 
-func (s *Session) endGame(_ Env, _ Command) error {
+func (s *Session) endGame(env Env, _ Command) error {
 	if s.Game == nil {
 		return Error("There's no game to end.")
 	}
-	s.finishGame()
+	s.finishGame(env.Now)
 	return nil
 }
 

@@ -82,6 +82,45 @@ Everything is read from the environment.
 | `DOMESTIC_DISPUTE_VERSION` | `dev` | Version it reports |
 | `DOMESTIC_DISPUTE_THEME` | `classic` | How the TV and controller look: `classic`, or `christmas` for snow, Santa and sleigh bells |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `HTTP_TRUSTED_PROXIES` | (none) | The proxy in front of the server whose `CF-Connecting-IP` and `CF-Ray` headers are believed: container names, addresses or narrow ranges, comma-separated. Name the one tunnel container, never a whole network |
+| `HTTP_DIRECT_CLIENTS` | `false` | `true` logs the connection's own address for a request that doesn't come through a trusted proxy. Set it for a local run without a proxy, never behind one |
+| `HTTP_MONITORS` | (none) | The uptime checker's addresses as Cloudflare sees them, comma-separated. Its successful checks, sent with a `Sonar/` User-Agent, aren't logged; failed ones are, with `monitor: true` |
+| `HTTP_HOSTS` | (none) | The host names written in the request log, comma-separated, such as `dispute.example.com`. Requests for other hosts are logged without one |
+
+### Logs
+
+Logs are JSON lines on stderr, in [blackboxlog](https://github.com/lsariol/blackboxlog)'s
+format, or readable text with `APP_ENV=dev`.
+
+Each request is logged once, when it completes, as a record with `event`
+`http` and `action` `request`: the path without its query, the matched route
+(such as `GET /r/{code}`), method, status, outcome, duration and sizes. Path
+segments other than the site's own words, such as a pairing code, are written
+as `{id}`, and the query, which carries a screen's session and token, is never
+logged. A TV's or phone's live connection is one request, logged when it
+closes. Health checks and static files aren't logged. The visitor's address,
+`client_ip`, is logged only when it can be verified: from a trusted proxy that
+also sends a valid `CF-Ray`, or from the connection itself with
+`HTTP_DIRECT_CLIENTS=true`. A setting the request log can't use stops the
+server at startup with an error naming it.
+
+Each game is logged when it starts and when it leaves play, as a record with
+`event` `game`:
+
+| `action` | When | Fields |
+|---|---|---|
+| `started` | The controller starts a game from the lobby | `player_count` |
+| `completed` | The game leaves play: after the highlights, by *End game*, or when the controller ends the evening | `player_count`, `round_count` (main-game rounds played to the end), `outcome` (`ok` when a team had won, `aborted` when it ended before that), `duration_ms` (since the start) |
+
+Each record has an `event_id` that is the same whenever the same game's start,
+or end, is logged again, and reveals neither the session nor the game. Only
+counts are logged: never team or player names, guesses, answers, pairing codes,
+tokens or addresses. A game is logged once even when screens reconnect, the
+server restarts, or the controller undoes the start and starts again. A game
+still in play when its session expires is never logged as completed, and a
+crash between saving a game and logging it loses that record rather than
+repeating it. Example records are in
+[internal/server/testdata/events](internal/server/testdata/events).
 
 ### Questions
 

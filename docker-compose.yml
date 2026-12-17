@@ -3,7 +3,8 @@ name: domestic-dispute
 x-lighthouse:
   deploy: releases                               # deployed on each version tag
 
-# No secrets; the data folder holds the SQLite database and questions/, the survey files (never in git).
+# No secrets. One shared setting comes from Cove: SHARED_SONAR_MONITOR_IPS, which must be there before
+# deploying. The data folder holds the SQLite database and questions/, the survey files (never in git).
 
 services:
   domestic-dispute:
@@ -28,6 +29,13 @@ services:
       - DOMESTIC_DISPUTE_CLIENT_IP_HEADER=CF-Connecting-IP   # set by Cloudflare; the port is reachable only on spark
       - DOMESTIC_DISPUTE_THEME=christmas                     # classic the rest of the year
       - LOG_LEVEL=info
+      # The request log believes Cloudflare's visitor headers only from the tunnel, and logs no
+      # address for anything else. Sonar's successful outside checks, from the addresses in Cove,
+      # aren't logged.
+      - HTTP_TRUSTED_PROXIES=cloudflared
+      - HTTP_DIRECT_CLIENTS=false
+      - HTTP_MONITORS=${SHARED_SONAR_MONITOR_IPS}
+      - HTTP_HOSTS=dispute.mobasity.com
     volumes:
       - /srv/server/storage/domestic-dispute/data:/data
     healthcheck:

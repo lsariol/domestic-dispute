@@ -11,10 +11,12 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/lsariol/blackboxlog"
 
 	"github.com/lsariol/domestic-dispute/internal/game"
 	"github.com/lsariol/domestic-dispute/internal/questions"
@@ -28,9 +30,15 @@ type rig struct {
 	bank *questions.Bank
 	srv  *Server
 	ts   *httptest.Server
+	logs *logBuffer
 }
 
 func newRig(t *testing.T, db *store.Store) *rig {
+	t.Helper()
+	return newRigWith(t, db, Requests{})
+}
+
+func newRigWith(t *testing.T, db *store.Store, req Requests) *rig {
 	t.Helper()
 	ctx := context.Background()
 	if db == nil {
@@ -45,13 +53,53 @@ func newRig(t *testing.T, db *store.Store) *rig {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv, err := New(ctx, Options{Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Store: db, Bank: bank, Version: "test"})
+	logs := &logBuffer{}
+	log := blackboxlog.New(blackboxlog.Options{Output: logs, Format: blackboxlog.JSON, Level: slog.LevelDebug})
+	srv, err := New(ctx, Options{Log: log, Store: db, Bank: bank, Version: "test", Requests: req})
 	if err != nil {
 		t.Fatal(err)
 	}
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(func() { srv.Close(); ts.Close() })
-	return &rig{t: t, db: db, bank: bank, srv: srv, ts: ts}
+	return &rig{t: t, db: db, bank: bank, srv: srv, ts: ts, logs: logs}
+}
+
+// logBuffer collects log lines from every goroutine.
+type logBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *logBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+// lines returns every record logged so far, decoded.
+func (b *logBuffer) lines(t *testing.T) []map[string]any {
+	t.Helper()
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	var out []map[string]any
+	for _, line := range strings.Split(strings.TrimSpace(b.buf.String()), "\n") {
+		if line == "" {
+			continue
+		}
+		rec := map[string]any{}
+		if err := json.Unmarshal([]byte(line), &rec); err != nil {
+			t.Fatalf("log line isn't JSON: %v", err)
+		}
+		out = append(out, rec)
+	}
+	return out
+}
+
+// text is everything logged so far.
+func (b *logBuffer) text() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
 }
 
 func (r *rig) post(path string, body any) (int, map[string]any) {

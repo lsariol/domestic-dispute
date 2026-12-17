@@ -33,12 +33,13 @@ const (
 
 // Options configure a Server.
 type Options struct {
-	Log      *slog.Logger
+	Log      *slog.Logger // from blackboxlog.New, which events and the request log need
 	Store    *store.Store
 	Bank     *questions.Bank
 	Version  string
 	ClientIP string // header holding the client's address, or "" for the connection's
 	Theme    string // one of Themes; "" is classic
+	Requests Requests
 }
 
 // Themes are the looks the pages can wear; each but classic adds themes/<name>/<page>.css and .js.
@@ -55,6 +56,7 @@ type Server struct {
 	limits   *limiter
 	static   http.Handler
 	pages    map[string][]byte
+	handler  http.Handler
 
 	mu       sync.Mutex
 	sessions map[string]*live
@@ -77,11 +79,15 @@ func New(ctx context.Context, o Options) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Server{
+	s := &Server{
 		log: o.Log, store: o.Store, bank: o.Bank, judge: judge.New(o.Bank), version: o.Version,
 		clientIP: o.ClientIP, limits: newLimiter(), static: http.FileServerFS(assets), pages: pages,
 		sessions: map[string]*live{}, uses: uses,
-	}, nil
+	}
+	if s.handler, err = s.logRequests(s.routes(), o.Requests); err != nil {
+		return nil, err
+	}
+	return s, nil
 }
 
 // themedPages reads the TV and controller pages and links the theme's files into them.
@@ -113,8 +119,11 @@ func themedPages(assets fs.FS, theme string) (map[string][]byte, error) {
 	return pages, nil
 }
 
-// Handler routes every request.
-func (s *Server) Handler() http.Handler {
+// Handler logs and routes every request.
+func (s *Server) Handler() http.Handler { return s.handler }
+
+// routes routes every request.
+func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.page("tv.html"))
 	mux.HandleFunc("GET /r/{code}", s.page("remote.html"))
