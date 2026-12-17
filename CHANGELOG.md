@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.2.0 (2026-12-16)
+
+### Added
+
+- Each game is logged when it starts and when it leaves play, as a `game` event with `started` or `completed`, the number of players and rounds, how it ended and how long it took. Only counts are logged, and a game is logged once even across reconnects, restarts and an undone start.
+- Each request is logged once, when it completes, as an `http` request event. The visitor's address is logged only when it can be verified through the Cloudflare tunnel, pairing codes in paths are written as `{id}`, and the uptime checker's successful requests, health checks and static files aren't logged. It's set with `HTTP_TRUSTED_PROXIES`, `HTTP_DIRECT_CLIENTS`, `HTTP_MONITORS` and `HTTP_HOSTS`.
+
+### Changed
+
+- Built with Go 1.27.5 and blackboxlog v0.1.1.
+
 ## v0.1.0 (2026-12-10)
 
 The first version of Domestic Dispute: a complete game night on a TV and one phone.

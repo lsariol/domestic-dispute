@@ -114,11 +114,13 @@ func (l *live) apply(c game.Command) error {
 	return nil
 }
 
-// changed saves the session, re-arms its timer and updates every screen; call with l.mu held.
+// changed saves the session, re-arms its timer, updates every screen and reports games that started or ended; call with l.mu held.
 func (l *live) changed() {
+	milestones := l.s.Milestones() // marked as reported in the state about to be saved
 	l.persist()
 	l.arm()
 	l.broadcast()
+	l.srv.reportGames(l.rec.ID, milestones)
 }
 
 func (l *live) persist() {

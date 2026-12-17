@@ -97,7 +97,12 @@ type Session struct {
 	Game    *Game              `json:"game,omitempty"`
 	Event   Event              `json:"event"`
 
+	// Started counts every game started in this session and Reported what was handed out; both outlast a reset.
+	Started  int      `json:"started,omitempty"`
+	Reported Reported `json:"reported"`
+
 	history [][]byte
+	ended   []Milestone // games that left play since Milestones last ran
 }
 
 // Command is one request from the controller; each command reads the fields it needs.
@@ -178,8 +183,10 @@ func (s *Session) Apply(env Env, c Command) error {
 	if err != nil {
 		return fmt.Errorf("game: snapshot: %w", err)
 	}
+	ended := s.ended
 	if err := h(s, env, c); err != nil {
 		s.restore(before)
+		s.ended = ended
 		return err
 	}
 	if s.Game != nil && !notUndoable[c.Name] || c.Name == "startGame" {
@@ -199,7 +206,7 @@ func (s *Session) restore(data []byte) {
 	if err := json.Unmarshal(data, &n); err != nil {
 		return // our own snapshot; can't fail
 	}
-	n.history = s.history
+	n.history, n.ended = s.history, s.ended
 	*s = n
 }
 
@@ -209,9 +216,9 @@ func (s *Session) undo() error {
 	}
 	last := s.history[len(s.history)-1]
 	s.history = s.history[:len(s.history)-1]
-	seq, paused, paired := s.Event.Seq, s.Paused, s.Paired
+	seq, paused, paired, reported := s.Event.Seq, s.Paused, s.Paired, s.Reported
 	s.restore(last)
-	s.Paused, s.Paired = paused, paired
+	s.Paused, s.Paired, s.Reported = paused, paired, reported
 	s.Event = Event{Seq: seq}
 	s.emit(Event{Kind: "undo"})
 	return nil
@@ -445,9 +452,10 @@ func (s *Session) Deadline() time.Time {
 }
 
 // Reset ends the game night: the next controller starts from scratch.
-func (s *Session) Reset() {
-	seq := s.Event.Seq
+func (s *Session) Reset(now time.Time) {
+	s.leftPlay(now)
+	seq, started, reported, ended := s.Event.Seq, s.Started, s.Reported, s.ended
 	*s = *NewSession()
-	s.Event.Seq = seq
+	s.Event.Seq, s.Started, s.Reported, s.ended = seq, started, reported, ended
 	s.emit(Event{Kind: "reset"})
 }

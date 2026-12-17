@@ -1,10 +1,10 @@
 module github.com/lsariol/domestic-dispute
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/coder/websocket v1.8.16
-	github.com/lsariol/blackboxlog v0.0.0
+	github.com/lsariol/blackboxlog v0.1.1
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	modernc.org/sqlite v1.60.1
 )

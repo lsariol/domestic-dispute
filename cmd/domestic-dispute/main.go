@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -122,7 +123,12 @@ func runServe(args []string) int {
 		}
 	}()
 
-	srv, err := server.New(ctx, server.Options{Log: log, Store: db, Bank: bank, Version: version(), ClientIP: os.Getenv("DOMESTIC_DISPUTE_CLIENT_IP_HEADER"), Theme: os.Getenv("DOMESTIC_DISPUTE_THEME")})
+	requests, err := requestSettings()
+	if err != nil {
+		log.Error("server not started", "component", "http", "err", err)
+		return 1
+	}
+	srv, err := server.New(ctx, server.Options{Log: log, Store: db, Bank: bank, Version: version(), ClientIP: os.Getenv("DOMESTIC_DISPUTE_CLIENT_IP_HEADER"), Theme: os.Getenv("DOMESTIC_DISPUTE_THEME"), Requests: requests})
 	if err != nil {
 		log.Error("server not started", "component", "http", "err", err)
 		return 1
@@ -245,6 +251,34 @@ func dataDir() string {
 		return ".dev"
 	}
 	return "/data"
+}
+
+// requestSettings reads what the request log trusts: HTTP_TRUSTED_PROXIES, HTTP_DIRECT_CLIENTS, HTTP_MONITORS and HTTP_HOSTS.
+func requestSettings() (server.Requests, error) {
+	r := server.Requests{
+		TrustedProxies: list(os.Getenv("HTTP_TRUSTED_PROXIES")),
+		Monitors:       list(os.Getenv("HTTP_MONITORS")),
+		Hosts:          list(os.Getenv("HTTP_HOSTS")),
+	}
+	if v := strings.TrimSpace(os.Getenv("HTTP_DIRECT_CLIENTS")); v != "" {
+		direct, err := strconv.ParseBool(v)
+		if err != nil {
+			return r, fmt.Errorf("config: HTTP_DIRECT_CLIENTS=%q must be true or false", v)
+		}
+		r.DirectClients = direct
+	}
+	return r, nil
+}
+
+// list splits a comma-separated setting, dropping blanks.
+func list(v string) []string {
+	var out []string
+	for item := range strings.SplitSeq(v, ",") {
+		if item = strings.TrimSpace(item); item != "" {
+			out = append(out, item)
+		}
+	}
+	return out
 }
 
 // addr is the listen address, DOMESTIC_DISPUTE_ADDR or :3200.

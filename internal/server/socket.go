@@ -188,7 +188,7 @@ func (s *Server) handle(l *live, c *client, req request) string {
 		l.changed()
 		return ""
 	case req.Op == "endSession":
-		l.s.Reset()
+		l.s.Reset(time.Now())
 		l.rec.ControllerHash = ""
 		l.newPairCode("tv")
 		l.changed()
