@@ -358,6 +358,60 @@ func TestSessionSurvivesRestart(t *testing.T) {
 	}
 }
 
+// notLoaded counts the "session not loaded" errors logged so far.
+func (r *rig) notLoaded() int {
+	n := 0
+	for _, rec := range r.logs.lines(r.t) {
+		if rec["msg"] == "session not loaded" && rec["level"] == "ERROR" {
+			n++
+		}
+	}
+	return n
+}
+
+func TestDatabaseErrorsKeepTheSession(t *testing.T) {
+	first := newRig(t, nil)
+	session, tvToken, _, _, _ := first.pairedSession()
+	r := newRig(t, first.db) // a restarted server, with nothing in memory
+	check := map[string]any{"session": session, "role": "tv", "token": tvToken}
+
+	first.db.Close()
+	if code, body := r.post("/api/check", check); code != http.StatusServiceUnavailable || body["ok"] != nil {
+		t.Errorf("check with the database down: %d %v, want 503 without ok", code, body)
+	}
+	if code, body := r.post("/api/pair", map[string]any{"code": "ABCDEF"}); code != http.StatusServiceUnavailable || body["error"] == nil {
+		t.Errorf("pair with the database down: %d %v, want 503 with an error", code, body)
+	}
+	if _, err := r.dial(session, "tv", tvToken); err == nil {
+		t.Error("a socket opened with the database down")
+	}
+	if n := r.notLoaded(); n != 3 {
+		t.Errorf("%d errors logged, want 3", n)
+	}
+}
+
+func TestLostSessionsStartOver(t *testing.T) {
+	r := newRig(t, nil)
+	check := func(id string) {
+		t.Helper()
+		if code, body := r.post("/api/check", map[string]any{"session": id, "role": "tv", "token": "x"}); code != http.StatusOK || body["ok"] != false {
+			t.Errorf("check of a %s session: %d %v, want 200 with ok false", id, code, body)
+		}
+	}
+	check("missing")
+	if n := r.notLoaded(); n != 0 {
+		t.Errorf("%d errors logged for a missing session, want 0", n)
+	}
+	now := time.Now()
+	if err := r.db.Save(context.Background(), store.Record{ID: "damaged", TVHash: hashToken("x"), State: []byte("{"), CreatedAt: now, UpdatedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	check("damaged")
+	if n := r.notLoaded(); n != 1 {
+		t.Errorf("%d errors logged for a damaged session, want 1", n)
+	}
+}
+
 func TestEndSession(t *testing.T) {
 	r := newRig(t, nil)
 	session, _, ctlToken, tv, ctl := r.pairedSession()

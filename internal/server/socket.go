@@ -10,7 +10,6 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/lsariol/domestic-dispute/internal/game"
-	"github.com/lsariol/domestic-dispute/internal/store"
 )
 
 // client is one connected screen.
@@ -68,12 +67,11 @@ func (s *Server) socket(w http.ResponseWriter, r *http.Request) {
 	}
 	l, err := s.session(r.Context(), q.Get("session"))
 	if err != nil {
-		status := http.StatusNotFound
-		if !errors.Is(err, store.ErrNotFound) {
-			status = http.StatusInternalServerError
-			s.log.Error("session not loaded", "component", "session", "err", err)
+		if !s.sessionGone(r, err) {
+			http.Error(w, "session couldn't be loaded", http.StatusServiceUnavailable)
+			return
 		}
-		http.Error(w, "session not found", status)
+		http.Error(w, "session not found", http.StatusNotFound)
 		return
 	}
 	token := q.Get("token")

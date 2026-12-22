@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.1 (unreleased)
+
+### Fixed
+
+- A brief database error no longer makes a TV or phone forget its game: the screen keeps reconnecting instead of starting over. While pairing, it no longer shows as an expired code, and the error is logged.
+
 ## v0.2.0 (2026-12-16)
 
 ### Added
