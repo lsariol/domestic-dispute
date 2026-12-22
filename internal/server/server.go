@@ -222,6 +222,9 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, map[string]string{"session": l.rec.ID, "token": token})
 }
 
+// errUnreadable means a stored session is damaged, so trying again won't help.
+var errUnreadable = errors.New("stored state is unreadable")
+
 // session finds a session in memory or in the database.
 func (s *Server) session(ctx context.Context, id string) (*live, error) {
 	s.mu.Lock()
@@ -235,7 +238,7 @@ func (s *Server) session(ctx context.Context, id string) (*live, error) {
 	}
 	sess := game.NewSession()
 	if err := json.Unmarshal(rec.State, sess); err != nil {
-		return nil, fmt.Errorf("session %s: stored state is unreadable: %w", id, err)
+		return nil, fmt.Errorf("database: session %s: %w: %w; its screens start over", id, errUnreadable, err)
 	}
 	l := &live{srv: s, rec: rec, s: sess, rng: newRand(), clients: map[*client]struct{}{}, lastSeen: time.Now(), pairFrom: "tv"}
 	s.sessions[id] = l
@@ -246,6 +249,17 @@ func (s *Server) session(ctx context.Context, id string) (*live, error) {
 	l.arm()
 	l.mu.Unlock()
 	return l, nil
+}
+
+// sessionGone reports whether a failed lookup means the session is lost for good, and logs any failure but a missing session.
+func (s *Server) sessionGone(r *http.Request, err error) bool {
+	if errors.Is(err, store.ErrNotFound) {
+		return true
+	}
+	if r.Context().Err() == nil { // the visitor leaving mid-request isn't a failure
+		s.log.Error("session not loaded", "component", "session", "err", err)
+	}
+	return errors.Is(err, errUnreadable)
 }
 
 // check tells a screen whether its saved session and token still work, so it reconnects or starts over.
@@ -261,6 +275,10 @@ func (s *Server) check(w http.ResponseWriter, r *http.Request) {
 	}
 	l, err := s.session(r.Context(), body.Session)
 	if err != nil {
+		if !s.sessionGone(r, err) {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The game couldn't be loaded. Try again in a moment."})
+			return
+		}
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false})
 		return
 	}
@@ -289,11 +307,19 @@ func (s *Server) pair(w http.ResponseWriter, r *http.Request) {
 	code := strings.ToUpper(strings.TrimSpace(body.Code))
 	id, err := s.sessionByCode(r.Context(), code)
 	if err != nil {
+		if !s.sessionGone(r, err) {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The code couldn't be checked. Scan it again in a moment."})
+			return
+		}
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "That code has expired. Scan the code on the TV again."})
 		return
 	}
 	l, err := s.session(r.Context(), id)
 	if err != nil {
+		if !s.sessionGone(r, err) {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The game couldn't be loaded. Scan the code again in a moment."})
+			return
+		}
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "That game has ended. Scan the code on the TV again."})
 		return
 	}
